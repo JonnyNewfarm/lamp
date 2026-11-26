@@ -1,158 +1,265 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const footerLinks = [
-  {
-    label: "Contact",
-    href: "/contact",
-  },
-  {
-    label: "Shipping",
-    href: "/shipping",
-  },
-  {
-    label: "Returns",
-    href: "/returns",
-  },
-  {
-    label: "Privacy",
-    href: "/privacy",
-  },
-  {
-    label: "Terms",
-    href: "/terms",
-  },
+  { label: "Contact", href: "/contact" },
+  { label: "Shipping", href: "/shipping" },
+  { label: "Returns", href: "/returns" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
 ];
 
 const shopLinks = [
-  {
-    label: "Home",
-    href: "/",
-  },
-  {
-    label: "Shop",
-    href: "/shop",
-  },
-  {
-    label: "Cart",
-    href: "/cart",
-  },
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/shop" },
+  { label: "Cart", href: "/cart" },
 ];
 
-const Footer = () => {
-  const year = new Date().getFullYear();
-
-  return (
-    <footer className="noise-bg relative overflow-hidden bg-[#eeeeec] px-5 pb-6 pt-20 text-[#1a1817] md:px-8 md:pb-8 md:pt-28">
-      <div className="grid gap-14 md:grid-cols-12 md:gap-8">
-        <div className="md:col-span-7">
-          <p className="mt-8 max-w-[560px] font-medium  text-2xl  leading-[0.9] tracking-[-0.01em] text-[#1a1817] md:max-w-[500px] md:text-3xl">
-            Minimal lighting curated for calm interiors, warm corners and
-            everyday atmosphere.
-          </p>
-        </div>
-
-        <div className="md:col-span-4 md:col-start-9">
-          <div className="grid gap-10 md:grid-cols-2">
-            <FooterColumn title="Shop" links={shopLinks} startNumber={1} />
-
-            <FooterColumn
-              title="Information"
-              links={footerLinks}
-              startNumber={4}
-            />
-          </div>
-
-          <div className="mt-14 border-t border-[#1a1817]/15 pt-6">
-            <p className="mb-5 text-[0.62rem] font-black uppercase tracking-[0.18em] text-[#1a1817]">
-              Studio
-            </p>
-
-            <div className="grid gap-5 text-sm font-medium leading-[1.25] tracking-[-0.035em] text-[#1a1817]/55 md:grid-cols-2">
-              <div className="space-y-3">
-                <p>Curated for calm interiors.</p>
-                <p>Secure checkout.</p>
-                <p>Store: Calero Studio</p>
-                <p>Location: Oslo, Norway</p>
-              </div>
-
-              <div className="space-y-3">
-                <p>
-                  <a
-                    href="mailto:support@calero.studio"
-                    className="underline decoration-[#1a1817]/20 underline-offset-4 transition-colors duration-200 hover:text-[#1a1817]"
-                  >
-                    support@calero.studio
-                  </a>
-                </p>
-
-                <p>Orders fulfilled through trusted shipping partners.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-16 grid gap-4 border-t border-[#1a1817]/15 pt-5 text-[0.68rem] font-black uppercase tracking-[0.16em] text-[#1a1817] md:mt-24 md:grid-cols-12 md:items-center">
-        <span className="md:col-span-3">© {year} Calero Studio</span>
-
-        <span className="md:col-span-3 md:col-start-5">Calm by design.</span>
-
-        <Link
-          href="https://www.jonasnygaard.com"
-          target="_blank"
-          rel="noreferrer"
-          className="w-fit underline decoration-[#1a1817]/20 underline-offset-4 transition-colors duration-200 hover:text-[#1a1817] md:col-span-3 md:col-start-8"
-        >
-          Built by Newfarm Studio
-        </Link>
-
-        <Link
-          href="#top"
-          className="group flex w-fit items-center gap-3 md:col-span-2 md:col-start-11 md:justify-self-end"
-        >
-          <span className="h-px w-10 bg-[#1a1817]/40 transition-all duration-300 group-hover:w-16 group-hover:bg-[#1a1817]" />
-          <span>Back top</span>
-        </Link>
-      </div>
-    </footer>
-  );
-};
-
-function FooterColumn({
-  title,
-  links,
-  startNumber,
-}: {
+type FooterColumnProps = {
   title: string;
   links: {
     label: string;
     href: string;
   }[];
-  startNumber: number;
-}) {
-  return (
-    <div>
-      <p className="mb-5 text-[0.62rem] font-black uppercase tracking-[0.1em] text-[#1a1817]/90">
-        {title}
-      </p>
+};
 
-      <nav className="border-t border-[#1a1817]/15">
-        {links.map((link, index) => (
+function FooterColumn({ title, links }: FooterColumnProps) {
+  const pathname = usePathname();
+
+  function isActive(href: string) {
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    if (href === "/shop") {
+      return (
+        pathname === "/shop" ||
+        pathname.startsWith("/shop/") ||
+        pathname.startsWith("/products/")
+      );
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  return (
+    <nav aria-label={title} className="flex flex-col items-start gap-2">
+      {links.map((link) => {
+        const active = isActive(link.href);
+
+        return (
           <Link
             key={link.href}
             href={link.href}
-            className="group flex items-center justify-between border-b border-[#1a1817]/15 py-3 text-sm font-black uppercase tracking-[-0.01em] text-[#1a1817]/90 transition-colors duration-200 hover:text-[#1a1817]"
+            aria-current={pathname === link.href ? "page" : undefined}
+            className={`
+              text-[14px]
+              leading-[1.4]
+              tracking-[-0.025em]
+              transition-opacity
+              duration-300
+              md:text-[18px]
+              ${active ? "font-semibold" : "font-normal hover:opacity-50"}
+            `}
           >
-            <span>{link.label}</span>
-
-            <span className="text-[0.6rem] tracking-[0.16em] text-[#1a1817]/35">
-              {String(startNumber + index).padStart(2, "0")}
-            </span>
+            {link.label}
           </Link>
-        ))}
-      </nav>
-    </div>
+        );
+      })}
+    </nav>
   );
 }
 
-export default Footer;
+export default function Footer() {
+  const year = new Date().getFullYear();
+
+  return (
+    <footer
+      className="
+        relative
+        flex
+        min-h-[70vh]
+        flex-col
+        overflow-hidden
+        border-t
+        border-black/10
+        bg-[#eeeeec]
+        px-5
+        pb-6
+        pt-5
+        text-[#1a1817]
+        md:pt-28
+        lg:pt-5
+      "
+    >
+      {/* MAIN FOOTER */}
+      <div
+        className="
+          grid
+          grid-cols-1
+          items-start
+          gap-y-14
+          md:grid-cols-12
+          md:gap-x-6
+          lg:gap-x-8
+        "
+      >
+        {/* EDITORIAL TEXT */}
+        <div className="md:col-span-5 lg:col-span-6">
+          <p
+            className="
+              max-w-[580px]
+              text-[clamp(30px,2vw,58px)]
+              font-medium
+              leading-[1.08]
+              tracking-[-0.035em]
+            "
+          >
+            Considered lighting
+            <br />
+            for calmer spaces.
+          </p>
+        </div>
+
+        {/* NAVIGATION */}
+        <div
+          className="
+            grid
+            grid-cols-2
+            gap-x-5
+            gap-y-10
+            md:col-span-7
+            md:gap-y-4
+            lg:col-span-6
+            lg:grid-cols-[0.8fr_1fr_1.4fr]
+          "
+        >
+          <FooterColumn title="Explore" links={shopLinks} />
+
+          <FooterColumn title="Information" links={footerLinks} />
+
+          {/* CONTACT */}
+          <div className="col-span-2 lg:col-span-1">
+            <div
+              className="
+                flex
+                flex-col
+                items-start
+                gap-2
+                text-[14px]
+                leading-[1.4]
+                tracking-[-0.025em]
+                md:text-[18px]
+              "
+            >
+              <a
+                href="mailto:support@calero.studio"
+                className="
+                  transition-opacity
+                  duration-300
+                  hover:opacity-50
+                "
+              >
+                support@calero.studio
+              </a>
+
+              <p>Oslo, Norway</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* BOTTOM FOOTER */}
+      <div
+        className="
+          mt-auto
+          grid
+          grid-cols-2
+          items-end
+          gap-x-4
+          gap-y-6
+          pt-20
+          text-[12px]
+          font-medium
+          leading-[1.4]
+          tracking-[-0.015em]
+          md:grid-cols-4
+          md:gap-y-4
+          md:pt-16
+          md:text-[15px]
+        "
+      >
+        {/* COPYRIGHT */}
+        <span
+          className="
+            col-start-1
+            row-start-2
+            md:row-start-1
+          "
+        >
+          © Calero Studio {year}
+        </span>
+
+        {/* TAGLINE */}
+        <span className="hidden md:col-start-2 md:row-start-1 md:block">
+          Calm by design.
+        </span>
+
+        {/* CREDIT */}
+        <Link
+          href="https://www.jonasnygaard.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="
+            col-span-2
+            col-start-1
+            row-start-1
+            w-fit
+            transition-opacity
+            duration-300
+            hover:opacity-50
+            md:col-span-1
+            md:col-start-3
+          "
+        >
+          Design & Development — Newfarm Studio
+        </Link>
+
+        {/* BACK TO TOP */}
+        <Link
+          href="#top"
+          className="
+            group
+            col-start-2
+            row-start-2
+            inline-flex
+            w-fit
+            items-center
+            gap-2
+            justify-self-end
+            whitespace-nowrap
+            md:col-start-4
+            md:row-start-1
+          "
+        >
+          Back to top
+          <span
+            aria-hidden="true"
+            className="
+              inline-block
+              transition-transform
+              duration-500
+              ease-[cubic-bezier(0.16,1,0.3,1)]
+              group-hover:-translate-y-1
+              motion-reduce:transition-none
+            "
+          >
+            ↑
+          </span>
+        </Link>
+      </div>
+    </footer>
+  );
+}

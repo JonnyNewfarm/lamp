@@ -62,12 +62,37 @@ export default function ProductDetailsClient({
         <Link
           href="/shop"
           className="
-            text-sm
-            text-[#1a1817]/55
-            hover:text-[#1a1817]
-          "
+      group
+      relative
+      flex
+      w-fit
+      cursor-pointer
+      items-center
+      gap-x-2
+      
+      text-sm
+      leading-normal
+      text-[#1a1817]/55
+      transition-colors
+      duration-300
+      hover:text-[#1a1817]
+    "
         >
-          Back to shop
+          <span
+            aria-hidden="true"
+            className="
+        pointer-events-none
+        inline-block
+        transition-transform
+        duration-500
+        ease-[cubic-bezier(0.16,1,0.3,1)]
+        group-hover:-translate-x-1
+      "
+          >
+            ←
+          </span>
+
+          <span className="pointer-events-none">Back to shop</span>
         </Link>
       </div>
 

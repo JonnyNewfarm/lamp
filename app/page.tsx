@@ -1,5 +1,5 @@
-import EditorialIntroSection from "@/components/EditorialIntroSection";
-import FeaturedCollection from "@/components/FeaturedCollection";
+import EditorialTextAssembleSection from "@/components/EditorialIntroSection";
+import NewProducts from "@/components/FeaturedCollection";
 import LandingPageClient from "@/components/LandingPageClient";
 import LightingByMood from "@/components/LightingByMood";
 import ScrollSection from "@/components/SmoothScroll";
@@ -55,8 +55,8 @@ const page = () => {
     <>
       <ScrollSection>
         <LandingPageClient />
-        <EditorialIntroSection />
-        <FeaturedCollection />
+        <EditorialTextAssembleSection />
+        <NewProducts />
         <LightingByMood />
       </ScrollSection>
     </>

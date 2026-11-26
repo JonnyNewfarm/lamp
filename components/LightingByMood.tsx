@@ -1,90 +1,4 @@
-"use client";
-
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import Link from "next/link";
-
-const ease = [0.16, 1, 0.3, 1] as const;
-
-const REVEAL_SPREAD = 0.15;
-const REVEAL_DURATION = 0.85;
-
-const roomLinks = [
-  {
-    label: "Desk",
-    href: "/shop?category=table-lamps",
-  },
-  {
-    label: "Bedroom",
-    href: "/shop?category=table-lamps",
-  },
-  {
-    label: "Living room",
-    href: "/shop?category=pendant-lighting",
-  },
-  {
-    label: "Dining",
-    href: "/shop?category=pendant-lighting",
-  },
-];
-
-type WordRevealProps = {
-  text: string;
-  className?: string;
-  delay?: number;
-};
-
-function WordReveal({ text, className = "", delay = 0 }: WordRevealProps) {
-  const reducedMotion = useReducedMotion();
-
-  const words = text.trim().split(/\s+/);
-
-  const wordVariants: Variants = {
-    hidden: {
-      opacity: reducedMotion ? 1 : 0,
-      y: reducedMotion ? 0 : "0.9em",
-    },
-    visible: (index: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reducedMotion ? 0 : REVEAL_DURATION,
-        delay: reducedMotion
-          ? 0
-          : delay + (index / Math.max(words.length - 1, 1)) * REVEAL_SPREAD,
-        ease,
-      },
-    }),
-  };
-
-  return (
-    <motion.p
-      initial={reducedMotion ? false : "hidden"}
-      whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.15,
-        margin: "0px 0px -40px 0px",
-      }}
-      aria-label={text}
-      className={className}
-    >
-      {words.map((word, index) => (
-        <span key={`${word}-${index}`}>
-          <motion.span
-            custom={index}
-            variants={wordVariants}
-            aria-hidden="true"
-            className="inline-block whitespace-nowrap"
-          >
-            {word}
-          </motion.span>
-
-          {index < words.length - 1 ? " " : null}
-        </span>
-      ))}
-    </motion.p>
-  );
-}
+import TextReveal from "@/components/TextReveal";
 
 export default function LightingByMood() {
   return (
@@ -93,90 +7,75 @@ export default function LightingByMood() {
       className="
         relative
         bg-[#eeeeec]
-        px-6
-        
+        px-5
+        py-16
         text-[#1a1817]
-        md:px-5
         md:py-32
       "
     >
-      <div className="pt-10">
+      <div
+        className="
+          flex
+          w-full
+          flex-col
+          items-start
+          gap-10
+          md:flex-row
+          md:justify-between
+          md:gap-12
+          lg:gap-20
+        "
+      >
+        {/* LEFT — IMAGE */}
         <div
           className="
-            flex
-            w-full
-            flex-col-reverse
-            gap-12
-            md:flex-row
-            md:items-start
-            md:justify-between
-            md:gap-10
-            lg:gap-20
+            w-[65%]
+            shrink-0
+            md:w-[22%]
+            lg:w-[17%]
           "
         >
-          {/* LEFT — VIDEO + ROOM LINKS */}
-          <div
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/bymood.jpg"
+            alt="Lighting in a calm interior"
+            loading="lazy"
+            draggable={false}
             className="
-              flex
+              block
+              h-auto
               w-full
-              min-w-0
-              flex-col
-              md:w-[28%]
-              md:shrink-0
-              lg:w-[20%]
+              select-none
+              object-cover
             "
-          >
-            {/* HORIZONTAL VIDEO — DESKTOP ONLY */}
-            <div
-              className="
-                hidden
-                w-full
-                overflow-hidden
-                md:block
-              "
-            >
-              <video
-                src="/mood-2.mp4"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-hidden="true"
-                className="
-                  block
-                  aspect-video
-                  w-full
-                  object-cover
-                "
-              />
-            </div>
-          </div>
+          />
+        </div>
 
-          {/* RIGHT — DESCRIPTION */}
-          <div
+        {/* RIGHT — TEXT */}
+        <div
+          className="
+            ml-auto
+            w-full
+            min-w-0
+            max-w-[1050px]
+            md:flex-1
+            md:pt-16
+            lg:pt-50
+          "
+        >
+          <TextReveal
+            text="Calero Studio curates minimal lighting for calm interiors — from focused desk setups to warm evening corners and soft everyday spaces."
+            delay={0.08}
+            duration={0.85}
+            spread={0.15}
+            amount={0.15}
             className="
-              ml-auto
-              flex
-              w-full
-              min-w-0
-              max-w-[1050px]
-              flex-col
-              items-end
-              md:flex-1
+              text-[clamp(24px,3.9vw,65px)]
+              leading-[1.12]
+              tracking-[-0.025em]
+              text-[#161310]
             "
-          >
-            <WordReveal
-              text="Calero Studio curates minimal lighting for calm interiors — from focused desk setups to warm evening corners and soft everyday spaces."
-              delay={0.08}
-              className="
-                text-[clamp(24px,3.9vw,65px)]
-                leading-[1.12]
-                tracking-[-0.035em]
-                text-[#161310]
-              "
-            />
-          </div>
+          />
         </div>
       </div>
     </section>

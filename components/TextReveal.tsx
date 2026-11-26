@@ -1,101 +1,80 @@
-// components/TextReveal.tsx
 "use client";
 
-import { motion, type Variants } from "framer-motion";
-import type { ElementType, ReactNode } from "react";
+import { motion, useReducedMotion, type Variants } from "framer-motion";
 
-const revealEase = [0.76, 0, 0.24, 1] as const;
+const ease = [0.16, 1, 0.3, 1] as const;
 
 type TextRevealProps = {
-  children: ReactNode;
-  as?: ElementType;
+  text: string;
   className?: string;
-  mode?: "words" | "lines";
+  as?: "p" | "span" | "h1" | "h2" | "h3";
   delay?: number;
-  stagger?: number;
   duration?: number;
-  once?: boolean;
+  spread?: number;
+  amount?: number;
 };
 
 export default function TextReveal({
-  children,
-  as: Component = "div",
+  text,
   className = "",
-  mode = "words",
+  as = "p",
   delay = 0,
-  stagger = 0.045,
-  duration = 0.8,
-  once = true,
+  duration = 0.9,
+  spread = 0.18,
+  amount = 0.1,
 }: TextRevealProps) {
-  const text = typeof children === "string" ? children : "";
+  const reducedMotion = useReducedMotion();
 
-  const containerVariants: Variants = {
-    hidden: {},
-    visible: {
-      transition: {
-        delayChildren: delay,
-        staggerChildren: stagger,
-      },
-    },
-  };
+  const words = text.trim().split(/\s+/);
 
-  const itemVariants: Variants = {
+  const wordVariants: Variants = {
     hidden: {
-      y: "110%",
-      opacity: 0,
+      opacity: reducedMotion ? 1 : 0,
+      y: reducedMotion ? 0 : "0.9em",
     },
-    visible: {
-      y: "0%",
+
+    visible: (index: number) => ({
       opacity: 1,
+      y: 0,
       transition: {
-        duration,
-        ease: revealEase,
+        duration: reducedMotion ? 0 : duration,
+        delay: reducedMotion
+          ? 0
+          : delay + (index / Math.max(words.length - 1, 1)) * spread,
+        ease,
       },
-    },
+    }),
   };
 
-  if (!text) {
-    return <Component className={className}>{children}</Component>;
-  }
-
-  const items = mode === "lines" ? text.split("\n") : text.trim().split(/\s+/);
+  const Component = motion[as];
 
   return (
-    <Component className={className}>
-      <motion.span
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{
-          once,
-          amount: 0.35,
-        }}
-        className="block"
-      >
-        {items.map((item, index) => {
-          const isLastItem = index === items.length - 1;
+    <Component
+      initial={reducedMotion ? false : "hidden"}
+      whileInView="visible"
+      viewport={{
+        once: true,
+        amount,
+        margin: "0px 0px -40px 0px",
+      }}
+      className={className}
+    >
+      <span className="sr-only">{text}</span>
 
-          return (
-            <span
-              key={`${item}-${index}`}
-              className={
-                mode === "lines"
-                  ? "block overflow-hidden pb-[0.08em]"
-                  : "mr-[0.24em] inline-block overflow-hidden pb-[0.08em]"
-              }
-            >
-              <motion.span
-                variants={itemVariants}
-                className="inline-block will-change-transform"
-              >
-                {item}
-              </motion.span>
+      {words.map((word, index) => (
+        <span key={`${word}-${index}`} aria-hidden="true">
+          <motion.span
+            custom={index}
+            variants={wordVariants}
+            className="inline-block whitespace-nowrap"
+            style={{ textIndent: 0 }}
+          >
+            {word}
+          </motion.span>
 
-              {mode === "lines" && !isLastItem && null}
-            </span>
-          );
-        })}
-      </motion.span>
+          {index < words.length - 1 ? " " : null}
+        </span>
+      ))}
     </Component>
   );
 }

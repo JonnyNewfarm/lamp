@@ -158,7 +158,7 @@ export default function RootLayout({
             <HeroIntroProvider>
               <Navbar />
 
-              <main>{children}</main>
+              <main className="min-h-screen w-full">{children}</main>
             </HeroIntroProvider>
 
             <Footer />

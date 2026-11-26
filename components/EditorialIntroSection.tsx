@@ -1,9 +1,5 @@
-"use client";
-
-import { motion, useReducedMotion, type Variants } from "framer-motion";
 import Link from "next/link";
-
-const ease = [0.16, 1, 0.3, 1] as const;
+import TextReveal from "@/components/TextReveal";
 
 const categories = [
   {
@@ -32,75 +28,72 @@ const categories = [
   },
 ];
 
-type WordRevealProps = {
-  text: string;
-  className?: string;
-  as?: "p" | "span";
-  delay?: number;
-};
-
-function WordReveal({
-  text,
-  className = "",
-  as = "p",
-  delay = 0,
-}: WordRevealProps) {
-  const reducedMotion = useReducedMotion();
-
-  const words = text.trim().split(/\s+/);
-
-  const REVEAL_SPREAD = 0.18;
-  const REVEAL_DURATION = 0.9;
-
-  const wordVariants: Variants = {
-    hidden: {
-      opacity: 0,
-      y: "0.9em",
-    },
-    visible: (index: number) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: reducedMotion ? 0 : REVEAL_DURATION,
-        delay: reducedMotion
-          ? 0
-          : delay + (index / Math.max(words.length - 1, 1)) * REVEAL_SPREAD,
-        ease,
-      },
-    }),
-  };
-
-  const Component = as === "span" ? motion.span : motion.p;
-
+function CategoryLabel({ title }: { title: string }) {
   return (
-    <Component
-      initial={reducedMotion ? false : "hidden"}
-      whileInView="visible"
-      viewport={{
-        once: true,
-        amount: 0.1,
-        margin: "0px 0px -40px 0px",
-      }}
-      aria-label={text}
-      className={className}
+    <div
+      className="
+        mt-2
+        flex
+        items-center
+        whitespace-nowrap
+        text-[15px]
+        font-medium
+        leading-[1.4]
+        tracking-[-0.025em]
+        md:text-[18px]
+      "
     >
-      {words.map((word, index) => (
-        <span key={index}>
-          <motion.span
-            custom={index}
-            variants={wordVariants}
-            aria-hidden="true"
-            className="inline-block whitespace-nowrap"
-            style={{
-              textIndent: 0,
-            }}
-          >
-            {word}
-          </motion.span>
-          {index < words.length - 1 ? " " : null}
+      {/* VIEW */}
+      <span
+        aria-hidden="true"
+        className="
+          grid
+          shrink-0
+          grid-cols-[0fr]
+          opacity-0
+          transition-[grid-template-columns,opacity]
+          duration-700
+          ease-[cubic-bezier(0.16,1,0.3,1)]
+          group-hover:grid-cols-[1fr]
+          group-hover:opacity-100
+          group-focus-visible:grid-cols-[1fr]
+          group-focus-visible:opacity-100
+          motion-reduce:transition-none
+        "
+      >
+        <span className="min-w-0 overflow-hidden">
+          <span className="inline-block py-[0.1em] pr-[0.25em]">View</span>
         </span>
-      ))}
-    </Component>
+      </span>
+
+      {/* CATEGORY TITLE */}
+      <TextReveal as="span" text={title} className="block shrink-0" />
+
+      {/* LIGHTING */}
+      <span
+        aria-hidden="true"
+        className="
+          grid
+          shrink-0
+          grid-cols-[0fr]
+          opacity-0
+          transition-[grid-template-columns,opacity]
+          duration-700
+          ease-[cubic-bezier(0.16,1,0.3,1)]
+          group-hover:grid-cols-[1fr]
+          group-hover:opacity-100
+          group-focus-visible:grid-cols-[1fr]
+          group-focus-visible:opacity-100
+          motion-reduce:transition-none
+        "
+      >
+        <span className="min-w-0 overflow-hidden">
+          <span className="inline-block py-[0.1em] pl-[0.25em] pr-[2px]">
+            Lighting
+          </span>
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -124,7 +117,7 @@ export default function EditorialTextAssembleSection() {
       <div className="relative mx-auto w-full">
         {/* LARGE EDITORIAL TEXT */}
         <div className="relative w-full">
-          <WordReveal
+          <TextReveal
             text="Lighting and objects selected for rooms that feel slower, softer, and more intentional."
             className="
               max-w-3xl
@@ -156,7 +149,11 @@ export default function EditorialTextAssembleSection() {
         >
           {categories.map((category) => (
             <div key={category.title} className="min-w-0 self-start">
-              <Link href={category.href} className="group block">
+              <Link
+                href={category.href}
+                aria-label={`View ${category.title.toLowerCase()} lighting`}
+                className="group block"
+              >
                 {/* IMAGE */}
                 <div className="relative w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -179,20 +176,7 @@ export default function EditorialTextAssembleSection() {
                 </div>
 
                 {/* CATEGORY NAME */}
-                <div className="mt-4 md:mt-5">
-                  <WordReveal
-                    as="span"
-                    text={category.title}
-                    className="
-                      block
-                      text-[15px]
-                      font-normal
-                      leading-none
-                      tracking-[-0.025em]
-                      md:text-[18px]
-                    "
-                  />
-                </div>
+                <CategoryLabel title={category.title} />
               </Link>
             </div>
           ))}
@@ -201,30 +185,30 @@ export default function EditorialTextAssembleSection() {
         {/* BOTTOM TEXT */}
         <div
           className="
-    mt-24
-    grid
-    grid-cols-1
-    gap-8
-    md:mt-32
-    md:grid-cols-[1fr_auto_470px]
-    md:items-start
-    md:gap-x-12
-    lg:mt-40
-    lg:gap-x-16
-  "
+            mt-24
+            grid
+            grid-cols-1
+            gap-8
+            md:mt-32
+            md:grid-cols-[1fr_auto_470px]
+            md:items-start
+            md:gap-x-12
+            lg:mt-40
+            lg:gap-x-16
+          "
         >
           {/* LEFT */}
-          <WordReveal
+          <TextReveal
             text="Light changes how a room feels."
             className="
-      hidden
-      max-w-[240px]
-      text-[15px]
-      leading-[1.35]
-      tracking-[-0.025em]
-      md:block
-      md:text-[clamp(16px,1.2vw,22px)]
-    "
+              hidden
+              max-w-[240px]
+              text-[15px]
+              leading-[1.35]
+              tracking-[-0.025em]
+              md:block
+              md:text-[clamp(16px,1.2vw,22px)]
+            "
           />
 
           {/* CENTER */}
@@ -232,33 +216,33 @@ export default function EditorialTextAssembleSection() {
             <Link
               href="/shop"
               className="
-        group
-        inline-flex
-        items-center
-        gap-3
-        text-[15px]
-        font-medium
-        leading-[1.35]
-        tracking-[-0.025em]
-        md:text-[clamp(16px,1.2vw,22px)]
-      "
+                group
+                inline-flex
+                items-center
+                gap-3
+                text-[15px]
+                font-medium
+                leading-[1.35]
+                tracking-[-0.025em]
+                md:text-[clamp(16px,1.2vw,22px)]
+              "
             >
-              <WordReveal
+              <TextReveal
                 as="span"
                 text="Explore collection"
-                className="inline-block whitespace-nowrap"
+                className="inline-block whitespace-nowrap font-semibold"
               />
 
               <span
                 aria-hidden="true"
                 className="
-          inline-block
-          transition-transform
-          duration-500
-          ease-[cubic-bezier(0.16,1,0.3,1)]
-          group-hover:translate-x-1
-          group-hover:-translate-y-1
-        "
+                  inline-block
+                  transition-transform
+                  duration-500
+                  ease-[cubic-bezier(0.16,1,0.3,1)]
+                  group-hover:translate-x-1
+                  group-hover:-translate-y-1
+                "
               >
                 ↗
               </span>
@@ -266,18 +250,18 @@ export default function EditorialTextAssembleSection() {
           </div>
 
           {/* RIGHT */}
-          <WordReveal
+          <TextReveal
             text="A quiet collection built around warm materials, soft silhouettes and considered light. Each piece is thoughtfully selected to bring warmth and a sense of calm into everyday spaces, creating an inviting atmosphere that feels effortless and timeless."
             delay={0.08}
             className="
-      min-w-0
-      max-w-[470px]
-      text-[17px]
-      leading-[1.32]
-      tracking-[-0.025em]
-      md:justify-self-end
-      md:text-[clamp(18px,1.45vw,26px)]
-    "
+              min-w-0
+              max-w-[470px]
+              text-[17px]
+              leading-[1.32]
+              tracking-[-0.025em]
+              md:justify-self-end
+              md:text-[clamp(18px,1.45vw,26px)]
+            "
           />
         </div>
       </div>

@@ -27,7 +27,6 @@ type NewProductsGalleryProps = {
 
 type ProductCardProps = {
   product: ProductItem;
-  index: number;
   small?: boolean;
 };
 
@@ -35,103 +34,64 @@ function cleanTitle(title: string) {
   return title.split(/[–-]/)[0].trim();
 }
 
-function ProductCard({ product, index, small = false }: ProductCardProps) {
+function ProductCard({ product, small = false }: ProductCardProps) {
   const title = cleanTitle(product.title);
-  const displayNumber = String(index + 1).padStart(2, "0");
 
   return (
     <article className="min-w-0">
       <Link
         href={`/products/${product.slug}`}
         aria-label={`View ${title}`}
-        className="
-          group
-          relative
-          block
-          w-full
-          cursor-pointer
-          overflow-hidden
-          bg-[#d7d6d4]
-        "
+        className="group block"
       >
         {/* PRODUCT IMAGE */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={product.image}
-          alt={title}
-          draggable={false}
-          className="
-            block
-            aspect-[4/5]
-            w-full
-            object-cover
-            transition-transform
-            duration-700
-            ease-[cubic-bezier(0.16,1,0.3,1)]
-            group-hover:scale-[1.035]
-          "
-        />
+        <div className="relative w-full overflow-hidden bg-[#d7d6d4]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={product.image}
+            alt={title}
+            loading="lazy"
+            draggable={false}
+            className="
+              block
+              aspect-[4/5]
+              w-full
+              select-none
+              object-cover
+              transition-transform
+              duration-[900ms]
+              ease-[cubic-bezier(0.16,1,0.3,1)]
+              group-hover:scale-[1.045]
+              motion-reduce:transition-none
+            "
+          />
+        </div>
 
-        {/* IMAGE LABELS */}
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-x-0
-            top-0
-            z-10
-            flex
-            items-start
-            justify-between
-            p-3
-            text-white
-            mix-blend-difference
-          "
-        >
-          <span
-            className={
+        {/* TITLE + PRICE */}
+        <div className="flex items-baseline justify-between gap-2 pt-3">
+          <h3
+            className={[
+              "min-w-0 font-semibold leading-[1.3] tracking-[-0.025em]",
               small
-                ? "text-[9px] font-black uppercase lg:text-[10px]"
-                : "text-[10px] font-black uppercase md:text-xs"
-            }
+                ? "text-[12px] lg:text-[14px]"
+                : "text-[15px] md:text-[18px]",
+            ].join(" ")}
           >
-            {displayNumber}
-          </span>
+            {title}
+          </h3>
 
           <span
-            className={
+            className={[
+              "hidden shrink-0 whitespace-nowrap font-medium leading-[1.3] tracking-[-0.025em] md:block",
               small
-                ? "text-[9px] font-black uppercase lg:text-[10px]"
-                : "text-[10px] font-black uppercase md:text-xs"
-            }
+                ? "text-[11px] lg:text-[12px]"
+                : "text-[14px] lg:text-[16px]",
+            ].join(" ")}
           >
-            New
+            {formatPrice(product.price)}
           </span>
         </div>
       </Link>
-
-      {/* TITLE + PRICE */}
-      <div className="flex items-start justify-between gap-2 pt-3">
-        <h3
-          className={[
-            "min-w-0 font-bold uppercase tracking-[-0.045em]",
-            small
-              ? "text-[11px] leading-[1.1] sm:text-[12px] lg:text-[13px]"
-              : "text-[17px] leading-[1] sm:text-[18px] lg:text-[20px]",
-          ].join(" ")}
-        >
-          {title}
-        </h3>
-
-        <span
-          className={[
-            "hidden shrink-0 font-bold md:block",
-            small ? "text-[10px] lg:text-[11px]" : "text-[12px] lg:text-[14px]",
-          ].join(" ")}
-        >
-          {formatPrice(product.price)}
-        </span>
-      </div>
     </article>
   );
 }
@@ -144,17 +104,72 @@ export default function NewProductsGallery({
   const largeProducts = visibleProducts.slice(0, 2);
   const smallProducts = visibleProducts.slice(2, 6);
 
+  const productCount = String(visibleProducts.length).padStart(2, "0");
+
   return (
     <section className="relative bg-[#eeeeec] pt-20 text-[#1a1817]">
-      {/* HEADING */}
-      <div className="px-4 pt-10 md:px-5 md:pt-14">
-        <h2 className="text-xl font-medium leading-[0.85] sm:text-2xl lg:text-3xl">
-          Added lately(06)
+      {/* HEADING + VIEW ALL */}
+      <div
+        className="
+          flex
+          items-center
+          justify-between
+          gap-4
+          px-4
+          pt-10
+          md:px-5
+          md:pt-14
+        "
+      >
+        <h2
+          className="
+            text-xl
+            font-medium
+            leading-[1.1]
+            tracking-[-0.01em]
+    sm:text-[14px]
+            md:text-[21px]
+          "
+        >
+          Added lately ({productCount})
         </h2>
+
+        <Link
+          href="/shop"
+          className="
+    group
+    inline-flex
+    shrink-0
+    items-center
+    gap-3
+    whitespace-nowrap
+    text-[14px]
+    font-normal
+    leading-[1.4]
+    transition-colors
+    duration-300
+    hover:text-[#1a1817]/60
+    md:text-[21px]
+  "
+        >
+          View all products
+          <span
+            aria-hidden="true"
+            className="
+      inline-block
+      transition-transform
+      duration-500
+      ease-[cubic-bezier(0.16,1,0.3,1)]
+      group-hover:translate-x-1
+    "
+          >
+            →
+          </span>
+        </Link>
       </div>
 
       {/* PRODUCTS */}
-      <div className="px-4 pb-36 pt-8 md:px-5 md:pb-56 md:pt-8">
+      <div className="px-4 pb-36 pt-8 md:px-5 md:pb-56 md:pt-6">
         <div
           className="
             grid
@@ -168,11 +183,11 @@ export default function NewProductsGallery({
           "
         >
           {/* TWO LARGE PRODUCTS */}
-          {largeProducts.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} />
+          {largeProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
           ))}
 
-          {/* FOUR SMALL PRODUCTS — 2x2 */}
+          {/* FOUR SMALL PRODUCTS */}
           {smallProducts.length > 0 && (
             <div
               className="
@@ -188,13 +203,8 @@ export default function NewProductsGallery({
                 lg:gap-y-5
               "
             >
-              {smallProducts.map((product, index) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={index + 2}
-                  small
-                />
+              {smallProducts.map((product) => (
+                <ProductCard key={product.id} product={product} small />
               ))}
             </div>
           )}
