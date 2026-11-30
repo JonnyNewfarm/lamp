@@ -355,6 +355,7 @@ export default function CaleroHero() {
   sm:gap-x-6
   whitespace-nowrap
   font-medium
+  
   leading-none
   tracking-[-0.02em]
 text-[clamp(20px,5vw,26px)]
@@ -362,7 +363,9 @@ md:text-[clamp(36px,3.6vw,58px)]"
         >
           <span ref={calmRef}>Calm</span>
 
-          <span ref={byRef}>Beyond</span>
+          <span className="italic" ref={byRef}>
+            Beyond
+          </span>
 
           <span ref={designRef}>Design</span>
         </motion.h1>

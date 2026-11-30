@@ -31,6 +31,7 @@ export default function ShopHeader({
             text-3xl
             md:text-[clamp(3rem,4vw,5rem)]
             font-medium
+            font-merchant
           "
         >
           Explore lighting

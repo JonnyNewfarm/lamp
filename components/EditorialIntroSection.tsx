@@ -180,6 +180,7 @@ export default function EditorialTextAssembleSection() {
               max-w-3xl
               text-[clamp(1.05rem,3vw,4.5rem)]
               font-medium
+              
               leading-[1.1]
               tracking-[-0.01em]
               text-[#131412]
