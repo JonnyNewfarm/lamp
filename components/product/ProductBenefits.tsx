@@ -5,7 +5,7 @@ type InfoBlockProps = {
 
 function InfoBlock({ title, text }: InfoBlockProps) {
   return (
-    <div className="bg-[#eeeeec] p-5">
+    <div className="bg-[#fbfbf9] p-5">
       <p className="font-semibold">{title}</p>
 
       <p className="mt-2 text-[#1a1817]">{text}</p>
@@ -21,7 +21,7 @@ export default function ProductBenefits() {
         grid
         grid-cols-2
         gap-px
-        bg-[#1a1817]/15
+        bg-[#1a1817]/5
         text-sm
       "
     >

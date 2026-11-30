@@ -161,7 +161,7 @@ export default function PrivacyPage() {
     <main
       className="
         min-h-screen
-        bg-[#eeeeec]
+        bg-[#fbfbf9]
         font-montserrat
         text-[#1a1817]
       "

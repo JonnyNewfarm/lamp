@@ -1,6 +1,6 @@
 import EditorialTextAssembleSection from "@/components/EditorialIntroSection";
 import NewProducts from "@/components/FeaturedCollection";
-import LandingPageClient from "@/components/LandingPageClient";
+import CaleroHero from "@/components/LandingPageClient";
 import LightingByMood from "@/components/LightingByMood";
 import ScrollSection from "@/components/SmoothScroll";
 import type { Metadata } from "next";
@@ -54,7 +54,7 @@ const page = () => {
   return (
     <>
       <ScrollSection>
-        <LandingPageClient />
+        <CaleroHero />
         <EditorialTextAssembleSection />
         <NewProducts />
         <LightingByMood />

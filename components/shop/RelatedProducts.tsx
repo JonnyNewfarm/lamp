@@ -23,7 +23,11 @@ export default function RelatedProducts({
   }
 
   return (
-    <section className="bg-[#eeeeec] px-6 pb-24 pt-10 text-[#1a1817] md:px-12 md:pb-32">
+    <section
+      className="                bg-[#fbfbf9]
+
+ px-6 pb-24 pt-10 text-[#1a1817] md:px-12 md:pb-32"
+    >
       <div className="border-t border-[#1a1817]/15 pt-10">
         <div className="mb-10 flex items-end justify-between gap-8">
           <div>

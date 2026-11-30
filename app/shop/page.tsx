@@ -106,7 +106,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     <main
       className="
         min-h-screen
-        bg-[#eeeeec]
+        bg-[#fbfbf9]
         px-6
         pb-24
         pt-20

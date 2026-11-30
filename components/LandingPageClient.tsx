@@ -494,6 +494,8 @@ md:left-[67%]            md:-translate-x-1/2
             className="
               text-[14px]
               font-medium
+              hidden
+              sm:block
               leading-[1.5]
               tracking-[-0.02em]
               text-[#eeeeec]
@@ -534,31 +536,39 @@ md:left-[67%]            md:-translate-x-1/2
                 pointerEvents: introFinished ? "auto" : "none",
               }}
               className="
-                group
-                inline-flex
-                items-center
-                gap-3
-                text-[18px]
-                font-medium
-                leading-none
-                tracking-[-0.02em]
-                text-[#eeeeec]
-              "
+    group
+    inline-flex
+    items-center
+    gap-3
+    text-[18px]
+    font-medium
+    leading-none
+    tracking-[-0.02em]
+    text-[#eeeeec]
+  "
             >
               Collection
-              <span
+              <svg
                 aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
                 className="
-                  inline-block
-                  transition-transform
-                  duration-500
-                  ease-[cubic-bezier(0.16,1,0.3,1)]
-                  group-hover:translate-x-1
-                  group-hover:-translate-y-1
-                "
+      transition-transform
+      duration-500
+      ease-[cubic-bezier(0.16,1,0.3,1)]
+      group-hover:translate-x-1
+    "
               >
-                ↗
-              </span>
+                <path
+                  d="M4 12H20M14 6L20 12L14 18"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </Link>
           </motion.div>
         </div>

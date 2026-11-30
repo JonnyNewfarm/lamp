@@ -85,7 +85,7 @@ export default function Footer() {
         overflow-hidden
         border-t
         border-black/10
-        bg-[#eeeeec]
+        bg-[#fbfbf9]
         px-5
         pb-6
         pt-5

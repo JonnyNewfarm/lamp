@@ -78,13 +78,12 @@ export default function ContactPage() {
     <main
       className="
         min-h-screen
-        bg-[#eeeeec]
-        font-montserrat
+        bg-[#fbfbf9]
         text-[#1a1817]
       "
     >
       <ScrollSection>
-        <section className="px-4 pt-36 md:px-9">
+        <section className="px-4 pt-36 pb-10 md:px-9">
           <h1
             className="
               mt-16
@@ -455,8 +454,6 @@ export default function ContactPage() {
           <section
             className="
               mt-28
-              border-t
-              border-[#1a1817]/15
               pt-10
               md:mt-40
               md:pt-14

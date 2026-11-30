@@ -1,12 +1,32 @@
+"use client";
+
+import { useRef } from "react";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
+
 import TextReveal from "@/components/TextReveal";
 
 export default function LightingByMood() {
+  const imageRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: imageRef,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+
   return (
     <section
       id="moods"
       className="
         relative
-        bg-[#eeeeec]
+        bg-[#fbfbf9]
         px-5
         py-16
         text-[#1a1817]
@@ -28,25 +48,32 @@ export default function LightingByMood() {
       >
         {/* LEFT — IMAGE */}
         <div
+          ref={imageRef}
           className="
+            relative
             w-[65%]
             shrink-0
-            md:w-[22%]
-            lg:w-[17%]
+            overflow-hidden
+            md:w-[25%]
+            lg:w-[30%]
           "
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <motion.img
             src="/bymood.jpg"
             alt="Lighting in a calm interior"
             loading="lazy"
             draggable={false}
+            style={{
+              y: reducedMotion ? 0 : y,
+              scale: reducedMotion ? 1 : 1.15,
+            }}
             className="
               block
               h-auto
               w-full
               select-none
               object-cover
+              will-change-transform
             "
           />
         </div>
@@ -65,15 +92,11 @@ export default function LightingByMood() {
         >
           <TextReveal
             text="Calero Studio curates minimal lighting for calm interiors — from focused desk setups to warm evening corners and soft everyday spaces."
-            delay={0.08}
-            duration={0.85}
-            spread={0.15}
-            amount={0.15}
             className="
               text-[clamp(24px,3.9vw,65px)]
+              font-normal
               leading-[1.12]
-              tracking-[-0.025em]
-              text-[#161310]
+              tracking-[-0.035em]
             "
           />
         </div>

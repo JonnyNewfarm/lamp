@@ -78,7 +78,7 @@ export default function ProductSpecs({ specs }: ProductSpecsProps) {
               h-10
               w-full
               bg-gradient-to-t
-              from-[#eeeeec]
+              from-[#fbfbf9]
               to-transparent
             "
           />

@@ -214,8 +214,7 @@ export default function TermsPage() {
     <main
       className="
         min-h-screen
-        bg-[#eeeeec]
-        font-montserrat
+        bg-[#fbfbf9]
         text-[#1a1817]
       "
     >

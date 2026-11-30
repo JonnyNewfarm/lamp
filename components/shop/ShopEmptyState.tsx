@@ -1,50 +1,87 @@
 import Link from "next/link";
+import TextReveal from "@/components/TextReveal";
 
 export default function ShopEmptyState() {
   return (
     <div
       className="
         flex
-        min-h-[420px]
-        items-center
+        min-h-[340px]
+        flex-col
+        items-start
         justify-center
-        border
-        border-[#1a1817]/15
-        p-8
-        text-center
+        py-10
+        text-[#1a1817]
+        
+        md:py-10
       "
     >
-      <div>
-        <p
+      <TextReveal
+        as="h2"
+        text="No products found."
+        className="
+          text-[clamp(28px,3.5vw,56px)]
+          font-normal
+          leading-[1.12]
+          tracking-[-0.035em]
+        "
+      />
+
+      <TextReveal
+        text="Try adjusting your filters to discover more of our collection."
+        className="
+          mt-4
+          max-w-[420px]
+          text-[15px]
+          font-normal
+          leading-[1.4]
+          tracking-[-0.025em]
+          text-[#1a1817]/60
+          md:text-[18px]
+        "
+      />
+
+      <Link
+        href="/shop"
+        className="
+          group
+          mt-10
+          inline-flex
+          items-center
+          gap-3
+          text-[15px]
+          font-medium
+          leading-[1.35]
+          tracking-[-0.025em]
+          md:text-[18px]
+        "
+      >
+        Clear filters
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
           className="
-            font-merchant
-            text-4xl
-            font-normal
-            tracking-[-0.04em]
+            shrink-0
+            transition-transform
+            duration-500
+            ease-[cubic-bezier(0.16,1,0.3,1)]
+            group-hover:translate-x-1
+            group-focus-visible:translate-x-1
+            motion-reduce:transition-none
           "
         >
-          No products found.
-        </p>
-
-        <p className="mt-4 text-sm text-[#1a1817]/50">
-          Try another category, color or availability filter.
-        </p>
-
-        <Link
-          href="/shop"
-          className="
-            mt-8
-            inline-block
-            bg-[#1a1817]
-            px-6
-            py-4
-            text-sm
-            text-[#eeeeec]
-          "
-        >
-          Clear filters
-        </Link>
-      </div>
+          <path
+            d="M4 12H20M14 6L20 12L14 18"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </Link>
     </div>
   );
 }

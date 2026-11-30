@@ -93,7 +93,7 @@ GLOBAL
 
 html {
   min-height: 100%;
-  background: #ecebeb;
+  background: #fbfbf9;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -102,7 +102,7 @@ body {
   min-height: 100%;
   margin: 0;
 
-  background: #ecebeb;
+  background: #fbfbf9;
   color: #161310;
 
   font-family: var(--font-eudoxus), Arial, Helvetica, sans-serif;

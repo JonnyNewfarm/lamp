@@ -1,4 +1,14 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
+
 import TextReveal from "@/components/TextReveal";
 
 const categories = [
@@ -27,6 +37,53 @@ const categories = [
     alt: "Floor lamp",
   },
 ];
+
+type Category = (typeof categories)[number];
+
+function CategoryImage({ category }: { category: Category }) {
+  const imageRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: imageRef,
+    offset: ["start end", "end start"],
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
+
+  return (
+    <div ref={imageRef} className="relative w-full overflow-hidden">
+      {/* SCROLL PARALLAX */}
+      <motion.div
+        style={{
+          y: reducedMotion ? 0 : y,
+          scale: reducedMotion ? 1 : 1.12,
+        }}
+        className="will-change-transform"
+      >
+        {/* HOVER ZOOM */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={category.image}
+          alt={category.alt}
+          loading="lazy"
+          draggable={false}
+          className="
+            block
+            h-auto
+            w-full
+            select-none
+            transition-transform
+            duration-[900ms]
+            ease-[cubic-bezier(0.16,1,0.3,1)]
+            motion-safe:group-hover:scale-[1.045]
+            motion-reduce:transition-none
+          "
+        />
+      </motion.div>
+    </div>
+  );
+}
 
 function CategoryLabel({ title }: { title: string }) {
   return (
@@ -104,7 +161,7 @@ export default function EditorialTextAssembleSection() {
         noise-bg
         relative
         overflow-hidden
-        bg-[#eeeeec]
+        bg-[#fbfbf9]
         px-5
         py-10
         text-[#1a1817]
@@ -123,9 +180,8 @@ export default function EditorialTextAssembleSection() {
               max-w-3xl
               text-[clamp(1.05rem,3vw,4.5rem)]
               font-medium
-              uppercase
               leading-[1.1]
-              tracking-[-0.015em]
+              tracking-[-0.01em]
               text-[#131412]
             "
           />
@@ -154,28 +210,8 @@ export default function EditorialTextAssembleSection() {
                 aria-label={`View ${category.title.toLowerCase()} lighting`}
                 className="group block"
               >
-                {/* IMAGE */}
-                <div className="relative w-full overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={category.image}
-                    alt={category.alt}
-                    loading="lazy"
-                    draggable={false}
-                    className="
-                      block
-                      h-auto
-                      w-full
-                      select-none
-                      transition-transform
-                      duration-[900ms]
-                      ease-[cubic-bezier(0.16,1,0.3,1)]
-                      group-hover:scale-[1.045]
-                    "
-                  />
-                </div>
+                <CategoryImage category={category} />
 
-                {/* CATEGORY NAME */}
                 <CategoryLabel title={category.title} />
               </Link>
             </div>
@@ -212,7 +248,7 @@ export default function EditorialTextAssembleSection() {
           />
 
           {/* CENTER */}
-          <div className="md:justify-self-end">
+          <div className="md:justify-self-end md:mr-8">
             <Link
               href="/shop"
               className="
@@ -233,19 +269,28 @@ export default function EditorialTextAssembleSection() {
                 className="inline-block whitespace-nowrap font-semibold"
               />
 
-              <span
+              <svg
                 aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
                 className="
-                  inline-block
+                  shrink-0
                   transition-transform
                   duration-500
                   ease-[cubic-bezier(0.16,1,0.3,1)]
                   group-hover:translate-x-1
-                  group-hover:-translate-y-1
                 "
               >
-                ↗
-              </span>
+                <path
+                  d="M4 12H20M14 6L20 12L14 18"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </Link>
           </div>
 

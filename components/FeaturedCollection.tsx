@@ -32,14 +32,14 @@ export default async function NewProducts() {
     orderBy: {
       createdAt: "desc",
     },
-    take: 6,
+    take: 5,
   });
 
   if (products.length === 0) {
     return null;
   }
 
-  const productItems = products.map((product, index) => {
+  const productItems = products.map((product) => {
     const image =
       product.images[0]?.url ??
       product.variants[0]?.images[0]?.url ??
@@ -47,27 +47,23 @@ export default async function NewProducts() {
 
     return {
       id: product.id,
-      number: String(index + 1).padStart(2, "0"),
       title: product.title,
       slug: product.slug,
+      description: product.description ?? "",
       price: product.price,
       category: product.category?.name ?? "Product",
       image,
-
-      variants: product.variants.map((variant) => ({
-        id: variant.id,
-        name: variant.name,
-        color: variant.color,
-        colorHex: variant.colorHex,
-      })),
     };
   });
 
   return (
     <section
       id="new-products"
-      className="noise-bg bg-[#eeeeec]
-        text-[#1a1817]"
+      className="
+        noise-bg
+        bg-[#fbfbf9]
+        text-[#1a1817]
+      "
     >
       <NewProductsGallery products={productItems} />
     </section>

@@ -100,7 +100,7 @@ export default function ProductDescription({
               h-10
               w-full
               bg-gradient-to-t
-              from-[#eeeeec]
+              from-[#fbfbf9]
               to-transparent
             "
           />
