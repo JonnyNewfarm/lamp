@@ -1,4 +1,81 @@
+
 @import "tailwindcss";
+
+/* =========================================
+MORGANITE FONT
+========================================= */
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-Thin.woff2") format("woff2");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-ExtraLight.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Morganite";
+  src: url("/fonts/MorganitePro-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* =========================================
 TAILWIND FONT UTILITIES
@@ -7,6 +84,7 @@ TAILWIND FONT UTILITIES
 @theme inline {
   --font-sans: var(--font-eudoxus);
   --font-display: var(--font-eudoxus);
+  
 }
 
 /* =========================================
@@ -89,40 +167,8 @@ FONT UTILITIES
   font-family: var(--font-eudoxus), Arial, Helvetica, sans-serif;
 }
 
-.font-merchant {
-  font-family: var(--font-merchant), Georgia, serif;
-}
-
-.font-nohemi {
-  font-family: var(--font-nohemi), Arial, Helvetica, sans-serif;
-}
-
 .font-morganite {
   font-family: "Morganite", Arial, Helvetica, sans-serif;
-}
-
-.font-parceh {
-  font-family: var(--font-parceh), serif;
-}
-
-.font-conega {
-  font-family: var(--font-conega), serif;
-}
-
-.font-barviera {
-  font-family: var(--font-barviera), serif;
-}
-
-.font-leamalfi {
-  font-family: var(--font-leamalfi), serif;
-}
-
-.font-cabrisa {
-  font-family: var(--font-cabrisa), serif;
-}
-
-.font-plex {
-  font-family: var(--font-ibm-plex-mono), monospace;
 }
 
 /* =========================================
