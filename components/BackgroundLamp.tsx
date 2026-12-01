@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import {
   motion,
@@ -23,34 +24,25 @@ export default function BackgroundLamp() {
     <section
       ref={sectionRef}
       className="
-    relative
-    h-svh
-    sm:h-[140svh]
-    w-full
-    overflow-hidden
-  "
+        relative h-svh w-full overflow-hidden
+        sm:h-[140svh]
+      "
     >
       <motion.div
         style={{
           y: reducedMotion ? 0 : y,
           scale: reducedMotion ? 1 : 1.12,
         }}
-        className="
-          absolute
-          inset-0
-          will-change-transform
-        "
+        className="absolute inset-0"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/bg-lamp.jpg"
           alt="Calero Studio lighting"
+          fill
+          sizes="100vw"
           loading="lazy"
           draggable={false}
           className="
-            block
-            h-full
-            w-full
             select-none
             object-cover
             object-center

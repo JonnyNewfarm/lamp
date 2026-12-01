@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import {
   motion,
@@ -9,6 +10,7 @@ import {
 } from "framer-motion";
 
 import TextReveal from "@/components/TextReveal";
+import moodImage from "../public/bymood.jpg";
 
 export default function LightingByMood() {
   const imageRef = useRef<HTMLDivElement>(null);
@@ -58,24 +60,31 @@ export default function LightingByMood() {
             lg:w-[30%]
           "
         >
-          <motion.img
-            src="/bymood.jpg"
-            alt="Lighting in a calm interior"
-            loading="lazy"
-            draggable={false}
+          <motion.div
             style={{
               y: reducedMotion ? 0 : y,
               scale: reducedMotion ? 1 : 1.15,
             }}
-            className="
-              block
-              h-auto
-              w-full
-              select-none
-              object-cover
-              will-change-transform
-            "
-          />
+          >
+            <Image
+              src={moodImage}
+              alt="Lighting in a calm interior"
+              sizes="
+                (min-width: 1024px) 30vw,
+                (min-width: 768px) 25vw,
+                65vw
+              "
+              loading="lazy"
+              draggable={false}
+              className="
+                block
+                h-auto
+                w-full
+                select-none
+                object-cover
+              "
+            />
+          </motion.div>
         </div>
 
         {/* RIGHT — TEXT */}

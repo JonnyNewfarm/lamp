@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   motion,
@@ -11,28 +12,33 @@ import {
 
 import TextReveal from "@/components/TextReveal";
 
+import tableImage from "../public/images/table-lamp-1.jpg";
+import pendantImage from "../public/images/pend-1.jpg";
+import wallImage from "../public/images/wall-2.jpg";
+import floorImage from "../public/images/floor-lamp.jpg";
+
 const categories = [
   {
     title: "Table",
-    image: "/images/table-lamp-1.jpg",
+    image: tableImage,
     href: "/shop?category=table-lamps",
     alt: "Table lamp",
   },
   {
     title: "Pendant",
-    image: "/images/pend-1.jpg",
+    image: pendantImage,
     href: "/shop?category=pendant-lighting",
     alt: "Pendant lighting",
   },
   {
     title: "Wall",
-    image: "/images/wall-2.jpg",
+    image: wallImage,
     href: "/shop?category=wall-lights",
     alt: "Wall light",
   },
   {
     title: "Floor",
-    image: "/images/floor-lamp.jpg",
+    image: floorImage,
     href: "/shop?category=floor-lamps",
     alt: "Floor lamp",
   },
@@ -53,19 +59,16 @@ function CategoryImage({ category }: { category: Category }) {
 
   return (
     <div ref={imageRef} className="relative w-full overflow-hidden">
-      {/* SCROLL PARALLAX */}
       <motion.div
         style={{
           y: reducedMotion ? 0 : y,
           scale: reducedMotion ? 1 : 1.12,
         }}
-        className="will-change-transform"
       >
-        {/* HOVER ZOOM */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={category.image}
           alt={category.alt}
+          sizes="(min-width: 768px) 28vw, 56vw"
           loading="lazy"
           draggable={false}
           className="
@@ -158,37 +161,30 @@ export default function EditorialTextAssembleSection() {
   return (
     <section
       className="
-        noise-bg
         relative
         overflow-hidden
         bg-[#fbfbf9]
         px-5
         py-10
-        
         text-[#1a1817]
-        md:px-5
-        md:py-10
-        lg:px-5
         lg:py-18
       "
     >
       <div className="relative mx-auto w-full">
         {/* LARGE EDITORIAL TEXT */}
-        <div className="relative w-full">
-          <p
-            className="
-              max-w-3xl
-              text-[clamp(1.05rem,3vw,4.5rem)]
-              font-medium
-              leading-[1.1]
-              tracking-[-0.01em]
-              text-[#131412]
-            "
-          >
-            Lighting and objects selected for rooms that feel slower, softer,
-            and more intentional.
-          </p>
-        </div>
+        <p
+          className="
+            max-w-3xl
+            text-[clamp(1.05rem,3vw,4.5rem)]
+            font-medium
+            leading-[1.1]
+            tracking-[-0.01em]
+            text-[#131412]
+          "
+        >
+          Lighting and objects selected for rooms that feel slower, softer, and
+          more intentional.
+        </p>
 
         {/* CATEGORIES */}
         <div
@@ -214,7 +210,6 @@ export default function EditorialTextAssembleSection() {
                 className="group block"
               >
                 <CategoryImage category={category} />
-
                 <CategoryLabel title={category.title} />
               </Link>
             </div>
@@ -251,7 +246,7 @@ export default function EditorialTextAssembleSection() {
           />
 
           {/* CENTER */}
-          <div className="md:justify-self-end md:mr-8">
+          <div className="md:mr-8 md:justify-self-end">
             <Link
               href="/shop"
               className="
@@ -284,6 +279,7 @@ export default function EditorialTextAssembleSection() {
                   duration-500
                   ease-[cubic-bezier(0.16,1,0.3,1)]
                   group-hover:translate-x-1
+                  motion-reduce:transition-none
                 "
               >
                 <path

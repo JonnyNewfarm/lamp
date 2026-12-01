@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { formatPrice } from "@/lib/formatPrice";
 
@@ -84,6 +85,7 @@ function ProductRow({ product }: { product: ProductItem }) {
           col-start-1
           row-start-1
           block
+          aspect-[4/5]
           w-full
           cursor-pointer
           overflow-hidden
@@ -91,16 +93,14 @@ function ProductRow({ product }: { product: ProductItem }) {
           lg:col-span-2
         "
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={product.image}
           alt={title}
+          fill
+          sizes="(min-width: 1024px) 17vw, 50vw"
           loading="lazy"
           draggable={false}
           className="
-            block
-            aspect-[4/5]
-            w-full
             select-none
             object-cover
             transition-transform
@@ -152,7 +152,6 @@ function ProductRow({ product }: { product: ProductItem }) {
           lg:col-start-11
         "
       >
-        {/* TITLE */}
         <h3
           className="
             text-[16px]
@@ -166,7 +165,6 @@ function ProductRow({ product }: { product: ProductItem }) {
           {title}
         </h3>
 
-        {/* PRICE */}
         <span
           className="
             mt-1
@@ -182,7 +180,6 @@ function ProductRow({ product }: { product: ProductItem }) {
           {formatPrice(product.price)}
         </span>
 
-        {/* VIEW PRODUCT */}
         <Link
           href={href}
           aria-label={`View ${title}`}
@@ -219,7 +216,6 @@ export default function NewProductsGallery({
   products,
 }: NewProductsGalleryProps) {
   const visibleProducts = products.slice(0, 6);
-
   const productCount = String(visibleProducts.length).padStart(2, "0");
 
   return (

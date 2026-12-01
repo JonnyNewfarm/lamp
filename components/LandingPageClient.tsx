@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useMotionValueEvent,
-} from "framer-motion";
-
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useHeroIntro } from "./HeroIntroContext";
@@ -16,461 +10,359 @@ const ease = [0.16, 1, 0.3, 1] as const;
 const wordEase = [0.45, 0, 0.25, 1] as const;
 const backgroundEase = [0.76, 0, 0.24, 1] as const;
 
-// INTRO MEMORY
+const MIN_LOADING_TIME = 1350;
+const MAX_LOADING_TIME = 10000;
+
+const SCROLL_TRIGGER = 45;
+const SCROLL_RESET = 15;
+
+type Phase = "loading" | "playing" | "done";
+
 let hasVisitedHero = false;
 
 function shouldSkipPreloader() {
-  if (typeof window === "undefined") return false;
-
   if (hasVisitedHero) return true;
 
   const navigation = performance.getEntriesByType("navigation")[0] as
     | PerformanceNavigationTiming
     | undefined;
 
-  if (navigation?.name) {
-    const initialPath = new URL(navigation.name).pathname;
-
-    if (initialPath !== "/") return true;
-  }
-
-  return false;
-}
-
-// PRELOADER
-const MIN_LOADING_TIME = 1350;
-const MAX_LOADING_TIME = 10000;
-
-const PRELOADER_TEXT_DURATION = 0.85;
-const PRELOADER_TEXT_STAGGER = 0.09;
-
-// BACKGROUND
-const BACKGROUND_DURATION = 1.05;
-
-// LETTER INTRO
-const LETTER_INTRO_DURATION = 1.4;
-const LETTER_INTRO_STAGGER = 0.075;
-
-// WORD TRANSITION
-const SCROLL_TRIGGER = 45;
-const SCROLL_RESET = 15;
-
-const WORD_DURATION = 1.25;
-const WORD_STAGGER = 0.055;
-const LETTER_TRAVEL = 125;
-
-type Phase = "loading" | "playing" | "done";
-
-type AnimatedLetterProps = {
-  letter: string;
-  index: number;
-  word: "calero" | "studio";
-  showStudio: boolean;
-  introStarted: boolean;
-  introFinished: boolean;
-  reducedMotion: boolean;
-  introDelay: number;
-};
-
-function AnimatedLetter({
-  letter,
-  index,
-  word,
-  showStudio,
-  introStarted,
-  introFinished,
-  reducedMotion,
-  introDelay,
-}: AnimatedLetterProps) {
-  const isCalero = word === "calero";
-
-  const visible = introStarted && (isCalero ? !showStudio : showStudio);
-
-  const hiddenY = isCalero
-    ? introStarted && showStudio
-      ? `-${LETTER_TRAVEL}%`
-      : `${LETTER_TRAVEL}%`
-    : `${LETTER_TRAVEL}%`;
-
-  const animationDuration = introFinished
-    ? WORD_DURATION
-    : LETTER_INTRO_DURATION;
-
-  const animationDelay = introFinished
-    ? index * WORD_STAGGER
-    : isCalero
-      ? introDelay + index * LETTER_INTRO_STAGGER
-      : 0;
-
-  return (
-    <motion.span
-      initial={false}
-      animate={{
-        y: visible ? "0%" : hiddenY,
-      }}
-      transition={{
-        duration: reducedMotion ? 0 : animationDuration,
-        delay: reducedMotion || !introStarted ? 0 : animationDelay,
-        ease: introFinished ? wordEase : ease,
-      }}
-      className="
-        inline-block
-        will-change-transform
-      "
-    >
-      {letter}
-    </motion.span>
-  );
+  return navigation ? new URL(navigation.name).pathname !== "/" : false;
 }
 
 export default function CaleroHero() {
   const { setIntroStage } = useHeroIntro();
-
-  const { scrollY } = useScroll();
-
-  const [skipPreloader, setSkipPreloader] = useState(false);
-  const [phase, setPhase] = useState<Phase>("loading");
-
-  const [showStudio, setShowStudio] = useState(false);
-
-  const [minimumPassed, setMinimumPassed] = useState(false);
-  const [loadingTimedOut, setLoadingTimedOut] = useState(false);
-
-  const [fontsReady, setFontsReady] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const skipDecision = useRef<boolean | null>(null);
 
-  const preloaderDecision = useRef<boolean | null>(null);
-
-  const reducedMotion = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [skipPreloader, setSkipPreloader] = useState(false);
+  const [showStudio, setShowStudio] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
 
   const introStarted = phase !== "loading";
   const introFinished = phase === "done";
 
-  // TIMINGS
-  // Returning from another route skips the background
-  // transition, but keeps all content animations.
+  const timings = skipPreloader
+    ? {
+        description: 0.5,
+        video: 0.25,
+        collection: 0.75,
+        letter: 0.3,
+      }
+    : {
+        description: 1.2,
+        video: 1.1,
+        collection: 1.35,
+        letter: 1.15,
+      };
 
-  const NAVBAR_REVEAL_START = skipPreloader ? 0.65 : 1.1;
-  const DESCRIPTION_DELAY = skipPreloader ? 0.5 : 1.2;
-  const VIDEO_DELAY = skipPreloader ? 0.25 : 1.1;
-  const COLLECTION_DELAY = skipPreloader ? 0.75 : 1.35;
-  const LETTER_INTRO_DELAY = skipPreloader ? 0.3 : 1.15;
-
-  const INTRO_COMPLETE_TIME = skipPreloader ? 2.3 : 3.2;
-
-  // REGISTER INTRO
+  // INTRO & ASSET LOADING
   useLayoutEffect(() => {
-    if (preloaderDecision.current === null) {
-      preloaderDecision.current = shouldSkipPreloader();
-    }
+    const video = videoRef.current;
 
-    const shouldSkip = preloaderDecision.current;
+    if (!video) return;
+
+    const skip = (skipDecision.current ??= shouldSkipPreloader());
 
     hasVisitedHero = true;
 
-    setSkipPreloader(shouldSkip);
+    setSkipPreloader(skip);
     setIntroStage("loading");
 
-    if (shouldSkip) {
-      setPhase("playing");
-    }
-  }, [setIntroStage]);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // SCROLL TRIGGER
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    if (!introFinished) return;
-
-    if (latest >= SCROLL_TRIGGER) {
-      setShowStudio(true);
-    } else if (latest <= SCROLL_RESET) {
-      setShowStudio(false);
-    }
-  });
-
-  // SYNC INITIAL SCROLL POSITION
-  useEffect(() => {
-    if (!introFinished) return;
-
-    setShowStudio(scrollY.get() >= SCROLL_TRIGGER);
-  }, [introFinished, scrollY]);
-
-  // PRELOAD ASSETS
-  useEffect(() => {
-    if (skipPreloader || preloaderDecision.current) return;
+    const previousOverflow = document.body.style.overflow;
+    const timers: number[] = [];
 
     let cancelled = false;
+    let started = false;
+    let finished = false;
+    let scrollLocked = false;
 
-    const minimumTimer = window.setTimeout(() => {
-      if (!cancelled) setMinimumPassed(true);
-    }, MIN_LOADING_TIME);
+    let minimumPassed = false;
+    let fontsReady = false;
+    let videoSettled = false;
 
-    const maximumTimer = window.setTimeout(() => {
-      if (!cancelled) setLoadingTimedOut(true);
-    }, MAX_LOADING_TIME);
+    function schedule(callback: () => void, delay: number) {
+      timers.push(window.setTimeout(callback, delay));
+    }
 
-    if (document.fonts) {
-      document.fonts.ready
-        .then(() => {
-          if (!cancelled) setFontsReady(true);
-        })
-        .catch(() => {
-          if (!cancelled) setFontsReady(true);
-        });
+    function clearTimers() {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.length = 0;
+    }
+
+    function unlockScroll() {
+      if (!scrollLocked) return;
+
+      document.body.style.overflow = previousOverflow;
+      scrollLocked = false;
+    }
+
+    function finish() {
+      if (cancelled || finished) return;
+
+      finished = true;
+
+      clearTimers();
+      unlockScroll();
+
+      setPhase("done");
+      setIntroStage("complete");
+    }
+
+    function start() {
+      if (cancelled || started || finished) return;
+
+      started = true;
+
+      clearTimers();
+      setPhase("playing");
+
+      schedule(() => setIntroStage("navigation"), skip ? 650 : 1100);
+
+      schedule(finish, skip ? 2300 : 3200);
+    }
+
+    function checkReady() {
+      if (minimumPassed && fontsReady && videoSettled) {
+        start();
+      }
+    }
+
+    function onVideoReady() {
+      if (cancelled) return;
+
+      setVideoReady(true);
+      videoSettled = true;
+
+      checkReady();
+    }
+
+    function onVideoError() {
+      if (cancelled) return;
+
+      videoSettled = true;
+      checkReady();
+    }
+
+    function onFontsReady() {
+      if (cancelled) return;
+
+      fontsReady = true;
+      checkReady();
+    }
+
+    function onMotionChange() {
+      if (media.matches) finish();
+    }
+
+    video.addEventListener("loadeddata", onVideoReady);
+    video.addEventListener("canplay", onVideoReady);
+    video.addEventListener("error", onVideoError);
+
+    media.addEventListener("change", onMotionChange);
+
+    if (video.readyState >= 2) onVideoReady();
+    if (video.error) onVideoError();
+
+    if (media.matches) {
+      finish();
     } else {
-      setFontsReady(true);
+      document.body.style.overflow = "hidden";
+      scrollLocked = true;
+
+      if (skip) {
+        start();
+      } else {
+        schedule(() => {
+          minimumPassed = true;
+          checkReady();
+        }, MIN_LOADING_TIME);
+
+        schedule(start, MAX_LOADING_TIME);
+
+        if (document.fonts) {
+          document.fonts.ready.then(onFontsReady, onFontsReady);
+        } else {
+          onFontsReady();
+        }
+      }
     }
 
     return () => {
       cancelled = true;
 
-      window.clearTimeout(minimumTimer);
-      window.clearTimeout(maximumTimer);
-    };
-  }, [skipPreloader]);
+      clearTimers();
+      unlockScroll();
 
-  // VIDEO READY
+      video.removeEventListener("loadeddata", onVideoReady);
+      video.removeEventListener("canplay", onVideoReady);
+      video.removeEventListener("error", onVideoError);
+
+      media.removeEventListener("change", onMotionChange);
+    };
+  }, [setIntroStage]);
+
+  // WORD TRANSITION
+  useEffect(() => {
+    if (!introFinished) return;
+
+    let current = window.scrollY >= SCROLL_TRIGGER;
+
+    setShowStudio(current);
+
+    function onScroll() {
+      const y = window.scrollY;
+
+      const next =
+        y >= SCROLL_TRIGGER ? true : y <= SCROLL_RESET ? false : current;
+
+      if (next === current) return;
+
+      current = next;
+      setShowStudio(next);
+    }
+
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [introFinished]);
+
+  // PAUSE VIDEO WHEN OUTSIDE VIEWPORT
   useEffect(() => {
     const video = videoRef.current;
 
-    if (!video) return;
+    if (!introFinished || !video) return;
+    if (!("IntersectionObserver" in window)) return;
 
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      setVideoReady(true);
-    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (video.paused) {
+          video.play().catch(() => {});
+        }
+      } else {
+        video.pause();
+      }
+    });
 
-    if (video.error) {
-      setVideoFailed(true);
-    }
-  }, []);
+    observer.observe(video);
 
-  // START INTRO
-  useEffect(() => {
-    if (reducedMotion) {
-      setPhase("done");
-      return;
-    }
+    return () => observer.disconnect();
+  }, [introFinished]);
 
-    if (phase !== "loading") return;
-
-    if (skipPreloader) {
-      setPhase("playing");
-      return;
-    }
-
-    const assetsReady = fontsReady && (videoReady || videoFailed);
-
-    if (minimumPassed && (assetsReady || loadingTimedOut)) {
-      setPhase("playing");
-    }
-  }, [
-    phase,
-    skipPreloader,
-    reducedMotion,
-    fontsReady,
-    videoReady,
-    videoFailed,
-    minimumPassed,
-    loadingTimedOut,
-  ]);
-
-  // NAVBAR SYNCHRONIZATION
-  useEffect(() => {
-    if (phase !== "playing") return;
-
-    const navbarTimer = window.setTimeout(() => {
-      setIntroStage("navigation");
-    }, NAVBAR_REVEAL_START * 1000);
-
-    const finishTimer = window.setTimeout(() => {
-      setPhase("done");
-    }, INTRO_COMPLETE_TIME * 1000);
-
-    return () => {
-      window.clearTimeout(navbarTimer);
-      window.clearTimeout(finishTimer);
+  // SHARED TRANSITION
+  function transition(delay = 0, duration = 1.4) {
+    return {
+      duration: reducedMotion ? 0 : duration,
+      delay: reducedMotion || !introStarted ? 0 : delay,
+      ease,
     };
-  }, [phase, setIntroStage, NAVBAR_REVEAL_START, INTRO_COMPLETE_TIME]);
-
-  useEffect(() => {
-    if (phase === "done") {
-      setIntroStage("complete");
-    }
-  }, [phase, setIntroStage]);
-
-  // LOCK SCROLL DURING INTRO
-  useEffect(() => {
-    if (introFinished || reducedMotion) return;
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [introFinished, reducedMotion]);
-
-  const duration = reducedMotion ? 0 : 1.4;
-
-  const getDelay = (delay: number) =>
-    reducedMotion || !introStarted ? 0 : delay;
+  }
 
   return (
     <section
       id="calero-hero"
       className="
-        relative
-        isolate
-        flex
-        min-h-svh
-        w-full
-        flex-col
-        justify-end
-        overflow-hidden
-        bg-[#fbfbf9]
-        px-5
-        pb-5
-        pt-32
-        text-[#161310]
-        md:h-svh
-        md:min-h-[680px]
-        md:px-8
-        md:pb-8
-        md:pt-28
+        relative isolate flex min-h-svh w-full
+        flex-col justify-end overflow-hidden
+        bg-[#fbfbf9] px-5 pb-5 pt-32 text-[#161310]
+        md:h-svh md:min-h-[680px]
+        md:px-8 md:pb-8 md:pt-28
       "
     >
-      {/* DARK PRELOADER — FIRST PAGE LOAD ONLY */}
+      {/* PRELOADER */}
       {!introFinished && !skipPreloader && !reducedMotion && (
-        <div
-          aria-hidden={introStarted}
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            z-0
-            flex
-            items-center
-            justify-center
-            bg-[#161310]
-            text-[#fbfbf9]
-          "
-        >
-          {/* PRELOADER TEXT REVEAL */}
+        <>
           <div
-            aria-label="Calm by Design"
+            aria-hidden={introStarted}
             className="
-              flex
-              items-center
-              justify-center
-              gap-x-[0.25em]
-              whitespace-nowrap
-              text-[22px]
-              font-medium
-              leading-[1.2]
-              tracking-[-0.04em]
-              md:text-[34px]
-            "
-          >
-            {["Calm", "by", "Design"].map((word, index) => (
-              <span
-                key={word}
-                aria-hidden="true"
-                className="
-                  block
-                  overflow-hidden
-                  pb-[0.12em]
-                "
-              >
-                <motion.span
-                  initial={{
-                    y: "115%",
-                  }}
-                  animate={{
-                    y: "0%",
-                  }}
-                  transition={{
-                    duration: PRELOADER_TEXT_DURATION,
-                    delay: 0.08 + index * PRELOADER_TEXT_STAGGER,
-                    ease,
-                  }}
-                  className="
-                    block
-                    will-change-transform
-                  "
-                >
-                  {word}
-                </motion.span>
-              </span>
-            ))}
-          </div>
-
-          {/* LOADING SPINNER */}
-          <div
-            role="status"
-            aria-label="Loading Calero Studio"
-            className="
-              absolute
-              bottom-5
-              right-5
-              md:bottom-8
-              md:right-8
+              pointer-events-none absolute inset-0 z-0
+              flex items-center justify-center
+              bg-[#161310] text-[#fbfbf9]
             "
           >
             <div
+              aria-label="Calm by Design"
               className="
-                h-[23px]
-                w-[23px]
-                animate-spin
-                rounded-full
-                border-[1.5px]
-                border-white/20
-                border-t-white
+                flex items-center justify-center
+                gap-x-[0.25em] whitespace-nowrap
+                text-[22px] font-medium leading-[1.2]
+                tracking-[-0.04em] md:text-[34px]
               "
-            />
+            >
+              {["Calm", "by", "Design"].map((word, index) => (
+                <span
+                  key={word}
+                  aria-hidden="true"
+                  className="block overflow-hidden pb-[0.12em]"
+                >
+                  <motion.span
+                    initial={{ y: "115%" }}
+                    animate={{ y: "0%" }}
+                    transition={{
+                      duration: 0.85,
+                      delay: 0.08 + index * 0.09,
+                      ease,
+                    }}
+                    className="block"
+                  >
+                    {word}
+                  </motion.span>
+                </span>
+              ))}
+            </div>
+
+            <div
+              role="status"
+              aria-label="Loading Calero Studio"
+              className="
+                absolute bottom-5 right-5
+                md:bottom-8 md:right-8
+              "
+            >
+              <div
+                className="
+                  h-[23px] w-[23px] animate-spin
+                  rounded-full border-[1.5px]
+                  border-white/20 border-t-white
+                "
+              />
+            </div>
           </div>
-        </div>
+
+          {/* BACKGROUND REVEAL */}
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{
+              y: introStarted ? "0%" : "100%",
+            }}
+            transition={{
+              duration: 1.05,
+              ease: backgroundEase,
+            }}
+            className="
+              pointer-events-none absolute inset-0
+              z-10 bg-[#fbfbf9]
+            "
+          />
+        </>
       )}
 
-      {/* LIGHT BACKGROUND REVEAL — FIRST LOAD ONLY */}
-      {!introFinished && !skipPreloader && !reducedMotion && (
-        <motion.div
-          aria-hidden="true"
-          initial={false}
-          animate={{
-            y: introStarted ? "0%" : "100%",
-          }}
-          transition={{
-            duration: BACKGROUND_DURATION,
-            ease: backgroundEase,
-          }}
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            z-10
-            bg-[#fbfbf9]
-            will-change-transform
-          "
-        />
-      )}
-
-      {/* DESCRIPTION — ALWAYS ANIMATED */}
+      {/* DESCRIPTION */}
       <div
         className="
-          relative
-          z-20
-          mb-14
-          w-full
-          overflow-hidden
-          md:absolute
-          md:left-[2%]
-          md:top-[25%]
-          md:mb-0
-          md:w-[50%]
-          md:max-w-[660px]
+          relative z-20 mb-14 w-full overflow-hidden
+          md:absolute md:left-[2%] md:top-[25%]
+          md:mb-0 md:w-[50%] md:max-w-[660px]
         "
       >
         <motion.p
@@ -479,17 +371,11 @@ export default function CaleroHero() {
             y: introStarted ? "0%" : "110%",
             opacity: introStarted ? 1 : 0,
           }}
-          transition={{
-            duration,
-            delay: getDelay(DESCRIPTION_DELAY),
-            ease,
-          }}
+          transition={transition(timings.description)}
           className="
             pb-[0.2em]
             text-[clamp(26px,6.5vw,38px)]
-            font-medium
-            leading-[1.15]
-            tracking-[-0.025em]
+            font-medium leading-[1.15] tracking-[-0.025em]
             md:text-[clamp(26px,2.2vw,42px)]
           "
         >
@@ -501,40 +387,25 @@ export default function CaleroHero() {
       {/* LOWER CONTENT */}
       <div
         className="
-          relative
-          z-20
-          grid
-          w-full
-          grid-cols-1
-          items-end
-          gap-5
-          md:grid-cols-[28%_minmax(0,1fr)]
-          md:gap-6
+          relative z-20 grid w-full grid-cols-1
+          items-end gap-5
+          md:grid-cols-[28%_minmax(0,1fr)] md:gap-6
         "
       >
-        {/* LEFT — VIDEO AND COLLECTION */}
+        {/* VIDEO & COLLECTION */}
         <div
           className="
-            relative
-            flex
-            w-[65%]
-            flex-col
-            gap-3
+            relative flex w-[65%] flex-col gap-3
             md:w-full
           "
         >
-          {/* COLLECTION LINK */}
           <motion.div
             initial={false}
             animate={{
               y: introStarted ? 0 : 15,
               opacity: introStarted ? 1 : 0,
             }}
-            transition={{
-              duration,
-              delay: getDelay(COLLECTION_DELAY),
-              ease,
-            }}
+            transition={transition(timings.collection)}
             className="flex justify-end"
           >
             <Link
@@ -544,15 +415,9 @@ export default function CaleroHero() {
                 pointerEvents: introFinished ? "auto" : "none",
               }}
               className="
-                group
-                inline-flex
-                items-center
-                gap-3
-                text-[16px]
-                font-normal
-                leading-none
-                tracking-[-0.02em]
-                md:text-[18px]
+                group inline-flex items-center gap-3
+                text-[16px] font-normal leading-none
+                tracking-[-0.02em] md:text-[18px]
               "
             >
               Collection
@@ -563,8 +428,7 @@ export default function CaleroHero() {
                 viewBox="0 0 24 24"
                 fill="none"
                 className="
-                  transition-transform
-                  duration-500
+                  transition-transform duration-500
                   ease-[cubic-bezier(0.16,1,0.3,1)]
                   group-hover:translate-x-1
                 "
@@ -580,145 +444,107 @@ export default function CaleroHero() {
             </Link>
           </motion.div>
 
-          {/* VIDEO — ALWAYS ANIMATED */}
-          <div
-            className="
-              relative
-              aspect-[1.4]
-              w-full
-              overflow-hidden
-            "
-          >
+          {/* VIDEO */}
+          <div className="relative aspect-[1.4] w-full overflow-hidden">
             <motion.div
               initial={false}
               animate={{
                 y: introStarted ? "0%" : "101%",
               }}
-              transition={{
-                duration: reducedMotion ? 0 : 1.65,
-                delay: getDelay(VIDEO_DELAY),
-                ease,
-              }}
+              transition={transition(timings.video, 1.65)}
               className="
-                absolute
-                inset-0
-                overflow-hidden
-                bg-[#e5e2dc]
-                will-change-transform
+                absolute inset-0 overflow-hidden bg-[#e5e2dc]
               "
             >
-              <motion.video
+              <video
                 ref={videoRef}
+                src="/hero-bg-2.mp4"
                 autoPlay
                 muted
                 loop
                 playsInline
                 preload="auto"
                 aria-hidden="true"
-                onLoadedData={() => setVideoReady(true)}
-                onCanPlay={() => setVideoReady(true)}
-                onError={() => setVideoFailed(true)}
-                initial={false}
-                animate={{
-                  opacity: videoReady ? 1 : 0,
-                }}
-                transition={{
-                  duration: reducedMotion ? 0 : 0.8,
-                  ease,
-                }}
-                className="
-                  absolute
-                  inset-0
-                  h-full
-                  w-full
-                  object-cover
-                "
-              >
-                <source src="/hero-bg-2.mp4" type="video/mp4" />
-              </motion.video>
+                className={`
+                  absolute inset-0 h-full w-full object-cover
+                  transition-opacity duration-[800ms]
+                  ease-[cubic-bezier(0.16,1,0.3,1)]
+                  motion-reduce:transition-none
+                  ${videoReady ? "opacity-100" : "opacity-0"}
+                `}
+              />
             </motion.div>
           </div>
         </div>
 
-        {/* RIGHT — ANIMATED TITLE */}
+        {/* ANIMATED TITLE */}
         <div
           className="
-            relative
-            min-w-0
-            overflow-hidden
-            text-left
+            relative min-w-0 overflow-hidden text-left
           "
-          style={{
-            containerType: "inline-size",
-          }}
+          style={{ containerType: "inline-size" }}
         >
           <h1
             aria-label="Calero Studio"
-            style={{
-              fontSize: "34cqw",
-            }}
+            style={{ fontSize: "34cqw" }}
             className="
-              m-0
-              grid
-              grid-cols-1
-              whitespace-nowrap
-              pb-[0.035em]
-              pt-[0.06em]
-              text-left
-              font-bold
-              leading-[0.8]
+              m-0 grid grid-cols-1 whitespace-nowrap
+              pb-[0.035em] pt-[0.06em]
+              text-left font-bold leading-[0.8]
               tracking-[-0.075em]
             "
           >
-            {/* CALERO */}
-            <span
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                col-start-1
-                row-start-1
-                block
-              "
-            >
-              {"Calero".split("").map((letter, index) => (
-                <AnimatedLetter
-                  key={`calero-${index}`}
-                  letter={letter}
-                  index={index}
-                  word="calero"
-                  showStudio={showStudio}
-                  introStarted={introStarted}
-                  introFinished={introFinished}
-                  reducedMotion={!!reducedMotion}
-                  introDelay={LETTER_INTRO_DELAY}
-                />
-              ))}
-            </span>
+            {["Calero", "Studio"].map((word) => {
+              const isCalero = word === "Calero";
 
-            {/* STUDIO */}
-            <span
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                col-start-1
-                row-start-1
-                block
-              "
-            >
-              {"Studio".split("").map((letter, index) => (
-                <AnimatedLetter
-                  key={`studio-${index}`}
-                  letter={letter}
-                  index={index}
-                  word="studio"
-                  showStudio={showStudio}
-                  introStarted={introStarted}
-                  introFinished={introFinished}
-                  reducedMotion={!!reducedMotion}
-                  introDelay={LETTER_INTRO_DELAY}
-                />
-              ))}
-            </span>
+              const visible =
+                introStarted && (isCalero ? !showStudio : showStudio);
+
+              const hiddenY =
+                isCalero && introStarted && showStudio ? "-125%" : "125%";
+
+              return (
+                <span
+                  key={word}
+                  aria-hidden="true"
+                  className="
+                    pointer-events-none col-start-1
+                    row-start-1 block
+                  "
+                >
+                  {word.split("").map((letter, index) => (
+                    <motion.span
+                      key={index}
+                      initial={false}
+                      animate={{
+                        y: visible ? "0%" : hiddenY,
+                      }}
+                      transition={{
+                        duration: reducedMotion
+                          ? 0
+                          : introFinished
+                            ? 1.25
+                            : 1.4,
+
+                        delay:
+                          reducedMotion || !introStarted
+                            ? 0
+                            : introFinished
+                              ? index * 0.055
+                              : isCalero
+                                ? timings.letter + index * 0.075
+                                : 0,
+
+                        ease: introFinished ? wordEase : ease,
+                      }}
+                      className="inline-block"
+                    >
+                      {letter}
+                    </motion.span>
+                  ))}
+                </span>
+              );
+            })}
           </h1>
         </div>
       </div>

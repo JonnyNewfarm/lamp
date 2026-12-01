@@ -1,107 +1,23 @@
-
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-/* =========================================
-MORGANITE FONT
-========================================= */
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-Thin.woff2") format("woff2");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-ExtraLight.woff2") format("woff2");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-Light.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-SemiBold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-ExtraBold.woff2") format("woff2");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Morganite";
-  src: url("/fonts/MorganitePro-Black.woff2") format("woff2");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* =========================================
-TAILWIND FONT UTILITIES
-========================================= */
+/* THEME */
 
 @theme inline {
   --font-sans: var(--font-eudoxus);
   --font-display: var(--font-eudoxus);
-  
 }
 
-/* =========================================
-GLOBAL
-========================================= */
+/* GLOBAL */
 
 html {
   min-height: 100%;
   background: #fbfbf9;
   scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
 body {
   min-height: 100%;
-  margin: 0;
-
   background: #fbfbf9;
   color: #161310;
 
@@ -110,18 +26,6 @@ body {
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
 }
 
 button,
@@ -129,85 +33,20 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-img,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
 ::selection {
   background: #8f4f32;
   color: #ecebeb;
 }
 
-/* =========================================
-SCROLLBAR
-========================================= */
+/* SCROLLBAR */
 
 ::-webkit-scrollbar {
   display: none;
 }
 
-/* =========================================
-FONT UTILITIES
-========================================= */
+/* FONT */
 
-.font-eudoxus,
-.font-display,
-.font-sans,
-.font-bueno,
-.font-montserrat {
+.font-eudoxus {
   font-family: var(--font-eudoxus), Arial, Helvetica, sans-serif;
 }
 
-.font-morganite {
-  font-family: "Morganite", Arial, Helvetica, sans-serif;
-}
-
-/* =========================================
-SHOP SKELETON
-========================================= */
-
-@keyframes shop-card-skeleton-shimmer {
-  0% {
-    transform: translateX(-120%);
-  }
-
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-.shop-card-skeleton {
-  position: relative;
-  overflow: hidden;
-}
-
-.shop-card-skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-120%);
-  background: linear-gradient(
-    100deg,
-    transparent 25%,
-    rgba(255, 255, 255, 0.45) 50%,
-    transparent 75%
-  );
-  animation: shop-card-skeleton-shimmer 1.8s
-    cubic-bezier(0.76, 0, 0.24, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shop-card-skeleton::after {
-    display: none;
-    animation: none;
-  }
-}
