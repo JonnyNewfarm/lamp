@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import TextReveal from "@/components/TextReveal";
 import { formatPrice } from "@/lib/formatPrice";
 
 type ProductItem = {
@@ -58,24 +55,24 @@ function ProductRow({ product }: { product: ProductItem }) {
   return (
     <article
       className="
-    relative
-    grid
-    grid-cols-2
-    items-start
-    gap-x-5
-    gap-y-7
-    border-t
-    last:border-b
-    border-[#1a1817]/15
-    pb-16
-    pt-5
-    md:pb-24
-    md:pt-7
-    lg:grid-cols-12
-    lg:gap-x-7
-    lg:pb-32
-    lg:pt-9
-  "
+        relative
+        grid
+        grid-cols-2
+        items-start
+        gap-x-5
+        gap-y-7
+        border-t
+        border-[#1a1817]/15
+        pb-16
+        pt-5
+        last:border-b
+        md:pb-24
+        md:pt-7
+        lg:grid-cols-12
+        lg:gap-x-7
+        lg:pb-32
+        lg:pt-9
+      "
     >
       {/* PRODUCT IMAGE */}
       <Link
@@ -127,8 +124,7 @@ function ProductRow({ product }: { product: ProductItem }) {
           lg:row-start-1
         "
       >
-        <TextReveal
-          text={product.description}
+        <p
           className="
             max-w-[740px]
             text-[clamp(22px,5vw,32px)]
@@ -137,7 +133,9 @@ function ProductRow({ product }: { product: ProductItem }) {
             tracking-[-0.035em]
             lg:text-[clamp(28px,2.8vw,56px)]
           "
-        />
+        >
+          {product.description}
+        </p>
       </div>
 
       {/* PRODUCT INFORMATION */}
@@ -165,7 +163,7 @@ function ProductRow({ product }: { product: ProductItem }) {
             lg:text-[clamp(18px,1.35vw,24px)]
           "
         >
-          <TextReveal as="span" text={title} className="inline-block" />
+          {title}
         </h3>
 
         {/* PRICE */}
@@ -189,25 +187,25 @@ function ProductRow({ product }: { product: ProductItem }) {
           href={href}
           aria-label={`View ${title}`}
           className="
-    group
-    absolute
-    bottom-5
-    right-0
-    inline-flex
-    cursor-pointer
-    items-center
-    gap-2
-    whitespace-nowrap
-    text-[14px]
-    font-semibold
-    leading-[1.35]
-    tracking-[-0.025em]
-    md:bottom-7
-    md:gap-3
-    md:text-[16px]
-    lg:bottom-9
-    lg:text-[18px]
-  "
+            group
+            absolute
+            bottom-5
+            right-0
+            inline-flex
+            cursor-pointer
+            items-center
+            gap-2
+            whitespace-nowrap
+            text-[14px]
+            font-semibold
+            leading-[1.35]
+            tracking-[-0.025em]
+            md:bottom-7
+            md:gap-3
+            md:text-[16px]
+            lg:bottom-9
+            lg:text-[18px]
+          "
         >
           View product
           <Arrow />
@@ -229,13 +227,13 @@ export default function NewProductsGallery({
       className="
         relative
         px-5
-        pt-24
         pb-20
+        pt-24
         text-[#1a1817]
-        md:pt-32
         md:pb-28
-        lg:pt-40
+        md:pt-32
         lg:pb-36
+        lg:pt-40
       "
     >
       {/* HEADING + VIEW ALL */}

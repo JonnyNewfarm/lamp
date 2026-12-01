@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useLayoutEffect } from "react";
 
 export default function Loading() {
@@ -28,33 +27,28 @@ export default function Loading() {
       "
     >
       <div
+        role="status"
+        aria-label="Loading products"
         className="
           absolute
-          bottom-7
-          right-7
-          md:bottom-10
-          md:right-12
+          bottom-5
+          right-5
+          md:bottom-8
+          md:right-8
         "
       >
-        <div className="relative h-[3px] w-20 overflow-hidden bg-[#1a1817]/10">
-          <motion.div
-            animate={{
-              x: ["-100%", "220%"],
-            }}
-            transition={{
-              duration: 1.4,
-              repeat: Infinity,
-              ease: [0.76, 0, 0.24, 1],
-            }}
-            className="
-              absolute
-              inset-y-0
-              left-0
-              w-8
-              bg-[#1f1d1d]
-            "
-          />
-        </div>
+        <div
+          className="
+            h-[23px]
+            w-[23px]
+            animate-spin
+            rounded-full
+            border-[1.5px]
+            border-[#161310]/20
+            border-t-[#161310]
+            motion-reduce:animate-none
+          "
+        />
       </div>
     </div>
   );

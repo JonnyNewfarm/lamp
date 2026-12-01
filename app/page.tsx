@@ -1,3 +1,4 @@
+import BackgroundLamp from "@/components/BackgroundLamp";
 import EditorialTextAssembleSection from "@/components/EditorialIntroSection";
 import NewProducts from "@/components/FeaturedCollection";
 import CaleroHero from "@/components/LandingPageClient";
@@ -56,6 +57,7 @@ const page = () => {
       <ScrollSection>
         <CaleroHero />
         <EditorialTextAssembleSection />
+        <BackgroundLamp />
         <NewProducts />
         <LightingByMood />
       </ScrollSection>

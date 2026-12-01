@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import MobileShopFilters from "@/components/shop/MobileShopFilters";
 import ShopHero from "@/components/shop/ShopClient";
@@ -10,12 +9,8 @@ import {
 import ShopHeader from "@/components/shop/ShopHeader";
 import ShopPagination from "@/components/shop/ShopPagnation";
 import ShopProductGrid from "@/components/shop/ShopProductGrid";
-import ShopProductGridSkeleton from "@/components/shop/ShopProductGridSkeleton";
 import ShopSidebar from "@/components/shop/ShopSidebar";
-import type {
-  ShopPageProps,
-  ShopSearchParams,
-} from "@/components/shop/shop.types";
+import type { ShopPageProps } from "@/components/shop/shop.types";
 import ScrollSection from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
@@ -74,14 +69,14 @@ export const metadata: Metadata = {
   },
 };
 
-async function Products({ params }: { params: ShopSearchParams }) {
-  const products = await getShopProducts(params);
-
-  return <ShopProductGrid products={products} />;
-}
-
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams;
+
+  // FETCH SHOP DATA AND PRODUCTS IN PARALLEL
+  const [shopData, products] = await Promise.all([
+    getShopPageData(params),
+    getShopProducts(params),
+  ]);
 
   const {
     categories,
@@ -92,8 +87,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     visiblePages,
     showingFrom,
     showingTo,
-  } = await getShopPageData(params);
+  } = shopData;
 
+  // RESET PRODUCT ANIMATION ON FILTER / PAGE CHANGE
   const productKey = [
     params.page ?? "1",
     params.category ?? "all",
@@ -128,7 +124,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             currentAvailability={params.availability}
           />
 
-          <section>
+          <section className="min-w-0">
             <ShopHeader
               totalProducts={totalProducts}
               showingFrom={showingFrom}
@@ -146,9 +142,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               />
             </div>
 
-            <Suspense key={productKey} fallback={<ShopProductGridSkeleton />}>
-              <Products params={params} />
-            </Suspense>
+            {/* PRODUCT GRID */}
+            <ShopProductGrid key={productKey} products={products} />
 
             <ShopPagination
               params={params}

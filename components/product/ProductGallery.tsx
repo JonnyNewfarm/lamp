@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+
 import Image from "next/image";
 
 import type { GalleryImage } from "./product.types";
@@ -15,11 +16,6 @@ type ProductGalleryProps = {
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-const imageTransition = {
-  duration: 0.72,
-  ease,
-};
-
 export default function ProductGallery({
   productTitle,
   images,
@@ -27,20 +23,27 @@ export default function ProductGallery({
   onSelectImage,
   onOpenFullscreen,
 }: ProductGalleryProps) {
+  const reducedMotion = useReducedMotion();
+
+  const imageTransition = {
+    duration: reducedMotion ? 0 : 0.72,
+    ease,
+  };
+
   return (
     <section className="min-w-0 lg:col-span-7">
       {/* MAIN IMAGE */}
       <motion.div
         initial={{
-          opacity: 0,
-          x: -36,
+          opacity: reducedMotion ? 1 : 0,
+          y: reducedMotion ? 0 : 40,
         }}
         animate={{
           opacity: 1,
-          x: 0,
+          y: 0,
         }}
         transition={{
-          duration: 1.05,
+          duration: reducedMotion ? 0 : 1.35,
           ease,
         }}
       >
@@ -81,16 +84,16 @@ export default function ProductGallery({
                   <motion.div
                     key={selectedImage.id}
                     initial={{
-                      opacity: 0,
+                      opacity: reducedMotion ? 1 : 0,
                     }}
                     animate={{
                       opacity: 1,
                     }}
                     exit={{
-                      opacity: 0,
+                      opacity: reducedMotion ? 1 : 0,
                     }}
                     transition={{
-                      duration: 0.3,
+                      duration: reducedMotion ? 0 : 0.4,
                       ease,
                     }}
                     className="absolute inset-0"
@@ -109,41 +112,64 @@ export default function ProductGallery({
               </motion.div>
 
               {/* FULLSCREEN LABEL */}
-
-              {/* FULLSCREEN LABEL */}
               <motion.span
                 initial={{
-                  opacity: 0,
-                  y: 10,
+                  opacity: reducedMotion ? 1 : 0,
+                  y: reducedMotion ? 0 : 10,
                 }}
                 animate={{
                   opacity: 1,
                   y: 0,
                 }}
                 transition={{
-                  duration: 0.7,
-                  delay: 0.55,
+                  duration: reducedMotion ? 0 : 0.9,
+                  delay: reducedMotion ? 0 : 0.4,
                   ease,
                 }}
                 className="
-    pointer-events-none
-    absolute
-    bottom-4
-    right-4
-    z-20
-    mix-blend-difference
-    font-bueno
-    text-[clamp(0.85rem,1.2vw,1.1rem)]
-    font-bold
-    uppercase
-    leading-none
-    tracking-[-0.025em]
-    text-white
-    sm:bottom-6
-    sm:right-6
-  "
+                  pointer-events-none
+                  absolute
+                  bottom-4
+                  right-4
+                  z-20
+                  inline-flex
+                  items-center
+                  gap-3
+                  text-[14px]
+                  font-normal
+                  leading-none
+                  tracking-[-0.025em]
+                  text-white
+                  mix-blend-difference
+                  sm:bottom-6
+                  sm:right-6
+                  md:text-[17px]
+                "
               >
                 View fullscreen
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="
+                    shrink-0
+                    transition-transform
+                    duration-500
+                    ease-[cubic-bezier(0.16,1,0.3,1)]
+                    group-hover:translate-x-0.5
+                    group-hover:-translate-y-0.5
+                  "
+                >
+                  <path
+                    d="M5 19L19 5M8 5H19V16"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </motion.span>
             </>
           ) : (
@@ -156,11 +182,11 @@ export default function ProductGallery({
                 px-8
                 text-center
                 text-sm
-                leading-[1.7]
+                leading-[1.5]
                 text-[#1a1817]/40
               "
             >
-              Add product images to this variant in admin.
+              No product image available.
             </div>
           )}
         </button>
@@ -168,26 +194,14 @@ export default function ProductGallery({
 
       {/* THUMBNAILS */}
       {images.length > 1 && (
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: 18,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.8,
-            delay: 0.4,
-            ease,
-          }}
+        <div
           className="
             no-scrollbar
-            mt-5
+            mt-4
             w-full
             min-w-0
             overflow-x-auto
+            md:mt-5
           "
         >
           <div className="flex w-max gap-3 pb-3">
@@ -195,91 +209,97 @@ export default function ProductGallery({
               const active = selectedImage?.id === image.id;
 
               return (
-                <motion.button
+                <motion.div
                   key={`${image.imageType}-${image.id}`}
-                  type="button"
-                  onClick={() => onSelectImage(image.id)}
-                  aria-label={`View image ${index + 1}`}
-                  aria-pressed={active}
                   initial={{
-                    opacity: 0,
-                    y: 12,
+                    opacity: reducedMotion ? 1 : 0,
+                    y: reducedMotion ? 0 : 20,
                   }}
-                  animate={{
+                  whileInView={{
                     opacity: 1,
                     y: 0,
                   }}
+                  viewport={{
+                    once: true,
+                    amount: 0.1,
+                  }}
                   transition={{
-                    duration: 0.65,
-                    delay: 0.45 + index * 0.05,
+                    duration: reducedMotion ? 0 : 0.95,
+                    delay: reducedMotion ? 0 : Math.min(index, 6) * 0.055,
                     ease,
                   }}
-                  className={`
-                    relative
-                    h-24
-                    w-20
-                    shrink-0
-                    cursor-pointer
-                    overflow-hidden
-                    bg-[#f4f3f0]
-                    transition-opacity
-                    duration-300
-                    md:h-28
-                    md:w-24
-                    ${active ? "opacity-100" : "opacity-45 hover:opacity-100"}
-                  `}
+                  className="shrink-0"
                 >
-                  <Image
-                    src={image.url}
-                    alt={image.alt || productTitle}
-                    fill
-                    quality={60}
-                    sizes="120px"
-                    className="object-cover"
-                  />
-
-                  <span
+                  <button
+                    type="button"
+                    onClick={() => onSelectImage(image.id)}
+                    aria-label={`View image ${index + 1}`}
+                    aria-pressed={active}
                     className="
-                      absolute
-                      inset-x-0
-                      bottom-0
-                      bg-[#eeeeec]/85
-                      px-1.5
-                      py-1
-                      text-center
-                      text-[10px]
-                      uppercase
-                      tracking-[0.14em]
-                      text-[#1a1817]/55
+                      group
+                      relative
+                      block
+                      h-24
+                      w-20
+                      cursor-pointer
+                      overflow-hidden
+                      bg-[#f4f3f0]
+                      md:h-28
+                      md:w-24
                     "
                   >
-                    {image.imageType === "lifestyle"
-                      ? "Room"
-                      : String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  {active && (
-                    <motion.span
-                      layoutId="active-product-image"
-                      transition={{
-                        duration: 0.45,
-                        ease,
-                      }}
-                      className="
+                    <div
+                      className={`
                         absolute
-                        bottom-0
-                        left-0
-                        h-px
-                        w-full
-                        bg-[#1a1817]
-                      "
-                    />
-                  )}
-                </motion.button>
+                        inset-0
+                        transition-opacity
+                        duration-500
+                        ${
+                          active
+                            ? "opacity-100"
+                            : "opacity-45 group-hover:opacity-100"
+                        }
+                      `}
+                    >
+                      <Image
+                        src={image.url}
+                        alt={image.alt || productTitle}
+                        fill
+                        quality={60}
+                        sizes="120px"
+                        className="
+                          object-cover
+                          transition-transform
+                          duration-700
+                          ease-[cubic-bezier(0.16,1,0.3,1)]
+                          motion-safe:group-hover:scale-[1.045]
+                        "
+                      />
+                    </div>
+
+                    {active && (
+                      <motion.span
+                        layoutId="active-product-image"
+                        transition={{
+                          duration: reducedMotion ? 0 : 0.45,
+                          ease,
+                        }}
+                        className="
+                          absolute
+                          bottom-0
+                          left-0
+                          h-[2px]
+                          w-full
+                          bg-[#1a1817]
+                        "
+                      />
+                    )}
+                  </button>
+                </motion.div>
               );
             })}
           </div>
-        </motion.div>
+        </div>
       )}
     </section>
   );

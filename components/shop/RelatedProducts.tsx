@@ -1,5 +1,9 @@
-// components/shop/RelatedProducts.tsx
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+
 import ProductCard from "@/components/shop/ProductCard";
+
 import type {
   Category,
   Product,
@@ -13,43 +17,79 @@ type RelatedProduct = Product & {
   variants: Array<ProductVariant & { images: ProductImage[] }>;
 };
 
+const ease = [0.16, 1, 0.3, 1] as const;
+
 export default function RelatedProducts({
   products,
 }: {
   products: RelatedProduct[];
 }) {
+  const reducedMotion = useReducedMotion();
+
   if (products.length === 0) {
     return null;
   }
 
   return (
     <section
-      className="                bg-[#fbfbf9]
-
- px-6 pb-24 pt-10 text-[#1a1817] md:px-12 md:pb-32"
+      className="
+        bg-[#fbfbf9]
+        px-6
+        pb-24
+        pt-10
+        text-[#1a1817]
+        md:px-12
+        md:pb-32
+      "
     >
       <div className="border-t border-[#1a1817]/15 pt-10">
-        <div className="mb-10 flex items-end justify-between gap-8">
-          <div>
-            <p className="mb-5 text-xs uppercase tracking-[0.34em] text-[#1a1817]/45">
-              Related products
-            </p>
+        {/* TITLE */}
+        <h2
+          className="
+            mb-10
+            text-[32px]
+            font-medium
+            leading-[1.05]
+            tracking-[-0.04em]
+            md:text-[clamp(36px,3vw,52px)]
+          "
+        >
+          You may also like.
+        </h2>
 
-            <h2 className=" font-bueno text-5xl  leading-[0.95]  md:text-7xl">
-              You may also like.
-            </h2>
-          </div>
-        </div>
-
+        {/* RELATED PRODUCTS */}
         <div className="no-scrollbar overflow-x-auto">
           <div className="flex w-max gap-5 pb-4">
-            {products.map((product) => (
-              <div
+            {products.map((product, index) => (
+              <motion.div
                 key={product.id}
-                className="w-[78vw] shrink-0 sm:w-[420px] md:w-[360px] xl:w-[390px]"
+                initial={{
+                  opacity: reducedMotion ? 1 : 0,
+                  y: reducedMotion ? 0 : 40,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                viewport={{
+                  once: true,
+                  amount: 0.08,
+                }}
+                transition={{
+                  duration: reducedMotion ? 0 : 1.35,
+                  delay: reducedMotion ? 0 : Math.min(index, 3) * 0.12,
+                  ease,
+                }}
+                className="
+                  w-[78vw]
+                  shrink-0
+                  sm:w-[420px]
+                  md:w-[360px]
+                  xl:w-[390px]
+                "
               >
                 <ProductCard product={product} />
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

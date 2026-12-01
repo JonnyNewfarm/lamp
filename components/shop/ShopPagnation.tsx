@@ -13,34 +13,79 @@ type ShopPaginationProps = {
   visiblePages: Array<number | "...">;
 };
 
-type PaginationDirection = "previous" | "next";
-
 type PaginationButtonProps = {
-  direction: PaginationDirection;
+  direction: "previous" | "next";
   href?: string;
-  disabled?: boolean;
 };
 
-const paginationTextClass =
-  "font-bueno text-[1.35rem] md:text-[clamp(1.75rem,2.3vw,3rem)] font-bold uppercase leading-none";
+function PaginationButton({ direction, href }: PaginationButtonProps) {
+  const isPrevious = direction === "previous";
+  const label = isPrevious ? "Previous" : "Next";
 
-function PaginationButton({
-  direction,
-  href,
-  disabled = false,
-}: PaginationButtonProps) {
-  const label = direction === "previous" ? "Prev" : "Next";
+  const arrow = (
+    <svg
+      aria-hidden="true"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      className={`
+        shrink-0
+        transition-transform
+        duration-500
+        ease-[cubic-bezier(0.16,1,0.3,1)]
+        ${
+          isPrevious
+            ? "rotate-180 group-hover:-translate-x-1"
+            : "group-hover:translate-x-1"
+        }
+      `}
+    >
+      <path
+        d="M4 12H20M14 6L20 12L14 18"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 
-  if (disabled || !href) {
+  const content = (
+    <>
+      {isPrevious && arrow}
+
+      <span className="hidden sm:inline">{label}</span>
+
+      {!isPrevious && arrow}
+    </>
+  );
+
+  const className = `
+    inline-flex
+    shrink-0
+    items-center
+    gap-2
+    whitespace-nowrap
+    text-[16px]
+    font-normal
+    leading-none
+    tracking-[-0.025em]
+    md:text-[18px]
+  `;
+
+  if (!href) {
     return (
       <span
+        aria-disabled="true"
+        aria-label={label}
         className={`
-          ${paginationTextClass}
-          whitespace-nowrap
-          text-[#1a1817]/15
+          ${className}
+          cursor-default
+          text-[#1a1817]/25
         `}
       >
-        {label}
+        {content}
       </span>
     );
   }
@@ -48,16 +93,14 @@ function PaginationButton({
   return (
     <Link
       href={href}
+      aria-label={`${label} page`}
       className={`
-        ${paginationTextClass}
-        whitespace-nowrap
+        group
+        ${className}
         text-[#1a1817]
-        transition-opacity
-        duration-300
-        hover:opacity-45
       `}
     >
-      {label}
+      {content}
     </Link>
   );
 }
@@ -66,9 +109,6 @@ export default function ShopPagination({
   params,
   currentPage,
   totalPages,
-  totalProducts,
-  showingFrom,
-  showingTo,
   visiblePages,
 }: ShopPaginationProps) {
   if (totalPages <= 1) {
@@ -83,190 +123,108 @@ export default function ShopPagination({
       ? createPageHref(params, currentPage + 1)
       : undefined;
 
-  const progress = totalPages > 0 ? (currentPage / totalPages) * 100 : 0;
-
-  const formattedCurrentPage = String(currentPage).padStart(2, "0");
-
-  const formattedTotalPages = String(totalPages).padStart(2, "0");
-
   return (
     <nav
       aria-label="Shop pagination"
       className="
-        mt-20
+        mt-16
+        flex
+        w-full
+        items-center
+        justify-end
+        gap-6
         border-t
         border-[#1a1817]/15
-        pt-10
+        pt-8
+        md:mt-20
+        md:gap-12
+        md:pt-10
       "
     >
+      {/* PREVIOUS */}
+      <PaginationButton direction="previous" href={previousHref} />
+
+      {/* PAGE NUMBERS */}
       <div
         className="
           flex
-          flex-col
-          gap-10
-          md:flex-row
-          md:items-end
-          md:justify-between
+          min-w-0
+          flex-wrap
+          items-center
+          justify-center
+          gap-4
+          md:gap-5
         "
       >
-        {/* DESKTOP PAGE COUNTER */}
-        <div className="hidden md:block">
-          <div className="mt-3 flex items-end gap-3">
-            <span
-              className="
-                text-[3.5rem]
-                
-                leading-[0.8]
-                text-[#1a1817]
-                md:text-[4rem]
-              "
-            >
-              {formattedCurrentPage}
-            </span>
+        {visiblePages.map((page, index) => {
+          if (page === "...") {
+            return (
+              <span
+                key={`ellipsis-${index}`}
+                className="
+                  text-[16px]
+                  text-[#1a1817]/40
+                  md:text-[18px]
+                "
+              >
+                …
+              </span>
+            );
+          }
 
-            <span
-              className="
-                pb-2
-                text-3xl
-                
-                leading-[0.68]
-                text-[#1a1817]
-              "
-            >
-              / {formattedTotalPages}
-            </span>
-          </div>
-        </div>
+          const isActive = page === currentPage;
 
-        <div
-          className="
-            flex
-            w-full
-            flex-col
-            md:w-[450px]
-          "
-        >
-          <div
-            className="
-              hidden
-              items-center
-              justify-start
-              gap-5
-              pb-1
-              md:flex
-            "
-          >
-            {visiblePages.map((page, index) => {
-              if (page === "...") {
-                return (
-                  <span
-                    key={`ellipsis-${index}`}
-                    className="
-                      font-bueno
-                      text-xl
-                      font-medium
-                      text-[#1a1817]/30
-                    "
-                  >
-                    …
-                  </span>
-                );
-              }
-
-              const isActive = page === currentPage;
-
-              return (
-                <Link
-                  key={page}
-                  href={createPageHref(params, page)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={
-                    isActive
-                      ? `
-                        font-bueno
-                        text-xl
-                        sm:text-2xl
-                        font-semibold
-                        text-[#1a1817]
-                      `
-                      : `
-                        font-bueno
-                        text-xl
-                        sm:text-2xl
-                        font-medium
-                        text-[#1a1817]/35
-                        transition-colors
-                        duration-300
-                        hover:text-[#1a1817]
-                      `
-                  }
-                >
-                  {String(page).padStart(2, "0")}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* PROGRESS LINE */}
-          <div
-            className="
-              h-px
-              w-full
-              overflow-hidden
-              bg-[#1a1817]/15
-            "
-          >
-            <div
-              className="
-                h-px
-                bg-[#1a1817]
-                transition-all
-                duration-500
-                ease-[cubic-bezier(0.16,1,0.3,1)]
-              "
-              style={{
-                width: `${progress}%`,
-              }}
-            />
-          </div>
-
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-              gap-2
-              pt-3
-            "
-          >
-            <PaginationButton
-              direction="previous"
-              href={previousHref}
-              disabled={currentPage <= 1}
-            />
-
-            <span
+          return (
+            <Link
+              key={page}
+              href={createPageHref(params, page)}
+              aria-label={`Page ${page}`}
+              aria-current={isActive ? "page" : undefined}
               className={`
-                ${paginationTextClass}
-                whitespace-nowrap
+                relative
+                inline-flex
+                items-center
+                justify-center
+                py-2
+                text-[16px]
+                font-normal
+                leading-none
+                tracking-[-0.025em]
                 tabular-nums
-                text-[#1a1817]
-                md:hidden
+                transition-colors
+                duration-300
+                md:text-[18px]
+                ${
+                  isActive
+                    ? "text-[#1a1817]"
+                    : "text-[#1a1817]/40 hover:text-[#1a1817]"
+                }
               `}
             >
-              {formattedCurrentPage}
-              {" / "}
-              {formattedTotalPages}
-            </span>
+              {String(page).padStart(2, "0")}
 
-            <PaginationButton
-              direction="next"
-              href={nextHref}
-              disabled={currentPage >= totalPages}
-            />
-          </div>
-        </div>
+              <span
+                aria-hidden="true"
+                className={`
+                  absolute
+                  inset-x-0
+                  bottom-0
+                  h-px
+                  origin-left
+                  bg-[#1a1817]
+                  transition-transform
+                  duration-500
+                  ease-[cubic-bezier(0.16,1,0.3,1)]
+                  ${isActive ? "scale-x-100" : "scale-x-0"}
+                `}
+              />
+            </Link>
+          );
+        })}
       </div>
+
+      {/* NEXT */}
+      <PaginationButton direction="next" href={nextHref} />
     </nav>
   );
 }

@@ -1,50 +1,137 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useMotionValueEvent,
+} from "framer-motion";
+
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useHeroIntro } from "./HeroIntroContext";
 
 const ease = [0.16, 1, 0.3, 1] as const;
+const wordEase = [0.45, 0, 0.25, 1] as const;
+const backgroundEase = [0.76, 0, 0.24, 1] as const;
+
+// INTRO MEMORY
+let hasVisitedHero = false;
+
+function shouldSkipPreloader() {
+  if (typeof window === "undefined") return false;
+
+  if (hasVisitedHero) return true;
+
+  const navigation = performance.getEntriesByType("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+
+  if (navigation?.name) {
+    const initialPath = new URL(navigation.name).pathname;
+
+    if (initialPath !== "/") return true;
+  }
+
+  return false;
+}
 
 // PRELOADER
-const MIN_LOADING_TIME = 600;
+const MIN_LOADING_TIME = 1350;
 const MAX_LOADING_TIME = 10000;
 
-// MAIN INTRO
-const EXPAND_DURATION = 1.85;
-const VIDEO_SLIDE_DURATION = 2.05;
-const VIDEO_SLIDE_DELAY = 0.12;
+const PRELOADER_TEXT_DURATION = 0.85;
+const PRELOADER_TEXT_STAGGER = 0.09;
 
-// NAVBAR
-const NAVBAR_REVEAL_START = 1.15;
+// BACKGROUND
+const BACKGROUND_DURATION = 1.05;
 
-// BOTTOM CONTENT
-const DESCRIPTION_START = 1.25;
-const CENTER_TEXT_START = 1.34;
-const EXPLORE_START = 1.4;
-const REVEAL_DURATION = 1.15;
+// LETTER INTRO
+const LETTER_INTRO_DURATION = 1.4;
+const LETTER_INTRO_STAGGER = 0.075;
 
-const INTRO_COMPLETE_TIME =
-  Math.max(
-    VIDEO_SLIDE_DELAY + VIDEO_SLIDE_DURATION,
-    DESCRIPTION_START + 0.12 + REVEAL_DURATION,
-    CENTER_TEXT_START + REVEAL_DURATION,
-    EXPLORE_START + REVEAL_DURATION,
-  ) + 0.25;
+// WORD TRANSITION
+const SCROLL_TRIGGER = 45;
+const SCROLL_RESET = 15;
+
+const WORD_DURATION = 1.25;
+const WORD_STAGGER = 0.055;
+const LETTER_TRAVEL = 125;
 
 type Phase = "loading" | "playing" | "done";
 
-type TitleDimensions = {
-  compact: number;
-  expanded: number;
+type AnimatedLetterProps = {
+  letter: string;
+  index: number;
+  word: "calero" | "studio";
+  showStudio: boolean;
+  introStarted: boolean;
+  introFinished: boolean;
+  reducedMotion: boolean;
+  introDelay: number;
 };
+
+function AnimatedLetter({
+  letter,
+  index,
+  word,
+  showStudio,
+  introStarted,
+  introFinished,
+  reducedMotion,
+  introDelay,
+}: AnimatedLetterProps) {
+  const isCalero = word === "calero";
+
+  const visible = introStarted && (isCalero ? !showStudio : showStudio);
+
+  const hiddenY = isCalero
+    ? introStarted && showStudio
+      ? `-${LETTER_TRAVEL}%`
+      : `${LETTER_TRAVEL}%`
+    : `${LETTER_TRAVEL}%`;
+
+  const animationDuration = introFinished
+    ? WORD_DURATION
+    : LETTER_INTRO_DURATION;
+
+  const animationDelay = introFinished
+    ? index * WORD_STAGGER
+    : isCalero
+      ? introDelay + index * LETTER_INTRO_STAGGER
+      : 0;
+
+  return (
+    <motion.span
+      initial={false}
+      animate={{
+        y: visible ? "0%" : hiddenY,
+      }}
+      transition={{
+        duration: reducedMotion ? 0 : animationDuration,
+        delay: reducedMotion || !introStarted ? 0 : animationDelay,
+        ease: introFinished ? wordEase : ease,
+      }}
+      className="
+        inline-block
+        will-change-transform
+      "
+    >
+      {letter}
+    </motion.span>
+  );
+}
 
 export default function CaleroHero() {
   const { setIntroStage } = useHeroIntro();
 
+  const { scrollY } = useScroll();
+
+  const [skipPreloader, setSkipPreloader] = useState(false);
   const [phase, setPhase] = useState<Phase>("loading");
+
+  const [showStudio, setShowStudio] = useState(false);
 
   const [minimumPassed, setMinimumPassed] = useState(false);
   const [loadingTimedOut, setLoadingTimedOut] = useState(false);
@@ -53,75 +140,67 @@ export default function CaleroHero() {
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
 
-  const [dimensions, setDimensions] = useState<TitleDimensions | null>(null);
-
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const calmRef = useRef<HTMLSpanElement>(null);
-  const byRef = useRef<HTMLSpanElement>(null);
-  const designRef = useRef<HTMLSpanElement>(null);
+  const preloaderDecision = useRef<boolean | null>(null);
 
   const reducedMotion = useReducedMotion();
 
   const introStarted = phase !== "loading";
   const introFinished = phase === "done";
 
+  // TIMINGS
+  // Returning from another route skips the background
+  // transition, but keeps all content animations.
+
+  const NAVBAR_REVEAL_START = skipPreloader ? 0.65 : 1.1;
+  const DESCRIPTION_DELAY = skipPreloader ? 0.5 : 1.2;
+  const VIDEO_DELAY = skipPreloader ? 0.25 : 1.1;
+  const COLLECTION_DELAY = skipPreloader ? 0.75 : 1.35;
+  const LETTER_INTRO_DELAY = skipPreloader ? 0.3 : 1.15;
+
+  const INTRO_COMPLETE_TIME = skipPreloader ? 2.3 : 3.2;
+
   // REGISTER INTRO
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (preloaderDecision.current === null) {
+      preloaderDecision.current = shouldSkipPreloader();
+    }
+
+    const shouldSkip = preloaderDecision.current;
+
+    hasVisitedHero = true;
+
+    setSkipPreloader(shouldSkip);
     setIntroStage("loading");
+
+    if (shouldSkip) {
+      setPhase("playing");
+    }
   }, [setIntroStage]);
 
-  // MEASURE TITLE
-  useLayoutEffect(() => {
-    let cancelled = false;
+  // SCROLL TRIGGER
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    if (!introFinished) return;
 
-    const measure = () => {
-      if (cancelled) return;
+    if (latest >= SCROLL_TRIGGER) {
+      setShowStudio(true);
+    } else if (latest <= SCROLL_RESET) {
+      setShowStudio(false);
+    }
+  });
 
-      const calmWidth = calmRef.current?.getBoundingClientRect().width ?? 0;
-
-      const byWidth = byRef.current?.getBoundingClientRect().width ?? 0;
-
-      const designWidth = designRef.current?.getBoundingClientRect().width ?? 0;
-
-      if (!calmWidth || !byWidth || !designWidth) {
-        return;
-      }
-
-      const screenWidth = window.innerWidth;
-
-      const padding = screenWidth >= 768 ? 32 : screenWidth >= 640 ? 20 : 16;
-
-      const expanded = screenWidth - padding * 2;
-
-      const compact = Math.min(
-        expanded,
-        Math.ceil(calmWidth + byWidth + designWidth + 48),
-      );
-
-      setDimensions((previous) => {
-        if (previous?.compact === compact && previous?.expanded === expanded) {
-          return previous;
-        }
-
-        return { compact, expanded };
-      });
-    };
-
-    measure();
-
-    window.addEventListener("resize", measure);
-
-    document.fonts?.ready.then(measure).catch(() => {});
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
-  // PRELOAD FONTS
+  // SYNC INITIAL SCROLL POSITION
   useEffect(() => {
+    if (!introFinished) return;
+
+    setShowStudio(scrollY.get() >= SCROLL_TRIGGER);
+  }, [introFinished, scrollY]);
+
+  // PRELOAD ASSETS
+  useEffect(() => {
+    if (skipPreloader || preloaderDecision.current) return;
+
     let cancelled = false;
 
     const minimumTimer = window.setTimeout(() => {
@@ -146,10 +225,11 @@ export default function CaleroHero() {
 
     return () => {
       cancelled = true;
+
       window.clearTimeout(minimumTimer);
       window.clearTimeout(maximumTimer);
     };
-  }, []);
+  }, [skipPreloader]);
 
   // VIDEO READY
   useEffect(() => {
@@ -168,26 +248,31 @@ export default function CaleroHero() {
 
   // START INTRO
   useEffect(() => {
-    if (phase !== "loading") return;
-
     if (reducedMotion) {
       setPhase("done");
       return;
     }
 
+    if (phase !== "loading") return;
+
+    if (skipPreloader) {
+      setPhase("playing");
+      return;
+    }
+
     const assetsReady = fontsReady && (videoReady || videoFailed);
 
-    if (minimumPassed && dimensions && (assetsReady || loadingTimedOut)) {
+    if (minimumPassed && (assetsReady || loadingTimedOut)) {
       setPhase("playing");
     }
   }, [
     phase,
+    skipPreloader,
     reducedMotion,
     fontsReady,
     videoReady,
     videoFailed,
     minimumPassed,
-    dimensions,
     loadingTimedOut,
   ]);
 
@@ -207,7 +292,7 @@ export default function CaleroHero() {
       window.clearTimeout(navbarTimer);
       window.clearTimeout(finishTimer);
     };
-  }, [phase, setIntroStage]);
+  }, [phase, setIntroStage, NAVBAR_REVEAL_START, INTRO_COMPLETE_TIME]);
 
   useEffect(() => {
     if (phase === "done") {
@@ -215,9 +300,9 @@ export default function CaleroHero() {
     }
   }, [phase, setIntroStage]);
 
-  // LOCK SCROLL
+  // LOCK SCROLL DURING INTRO
   useEffect(() => {
-    if (introFinished) return;
+    if (introFinished || reducedMotion) return;
 
     const previousOverflow = document.body.style.overflow;
 
@@ -226,7 +311,9 @@ export default function CaleroHero() {
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [introFinished]);
+  }, [introFinished, reducedMotion]);
+
+  const duration = reducedMotion ? 0 : 1.4;
 
   const getDelay = (delay: number) =>
     reducedMotion || !introStarted ? 0 : delay;
@@ -237,300 +324,218 @@ export default function CaleroHero() {
       className="
         relative
         isolate
-        h-svh
-        min-h-[560px]
+        flex
+        min-h-svh
         w-full
+        flex-col
+        justify-end
         overflow-hidden
-        bg-[#0e0c0c]
-        text-[#eeeeec]
+        bg-[#fbfbf9]
+        px-5
+        pb-5
+        pt-32
+        text-[#161310]
+        md:h-svh
+        md:min-h-[680px]
+        md:px-8
+        md:pb-8
+        md:pt-28
       "
     >
-      {/* VIDEO */}
-      <motion.div
-        initial={false}
-        animate={{
-          y: introStarted ? "0%" : "101%",
-        }}
-        transition={{
-          duration: reducedMotion ? 0 : VIDEO_SLIDE_DURATION,
-          delay: getDelay(VIDEO_SLIDE_DELAY),
-          ease,
-        }}
-        className="
-          absolute
-          inset-0
-          z-0
-          overflow-hidden
-          bg-[#1a1817]
-          will-change-transform
-        "
-      >
-        <motion.video
-          ref={videoRef}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          onLoadedData={() => setVideoReady(true)}
-          onCanPlay={() => setVideoReady(true)}
-          onError={() => setVideoFailed(true)}
-          initial={false}
-          animate={{
-            opacity: videoReady ? 1 : 0,
-          }}
-          transition={{
-            opacity: {
-              duration: 0.8,
-              ease,
-            },
-          }}
-          className="
-            absolute
-            inset-0
-            h-full
-            w-full
-            object-cover
-          "
-        >
-          <source src="/hero-bg-1.mp4" type="video/mp4" />
-        </motion.video>
-
+      {/* DARK PRELOADER — FIRST PAGE LOAD ONLY */}
+      {!introFinished && !skipPreloader && !reducedMotion && (
         <div
+          aria-hidden={introStarted}
           className="
             pointer-events-none
             absolute
             inset-0
-            bg-black/40
-          "
-        />
-
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            bg-gradient-to-b
-            from-black/10
-            via-transparent
-            to-black/50
-          "
-        />
-      </motion.div>
-
-      {/* CONTINUOUS TITLE */}
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-x-0
-          top-1/2
-          z-30
-          flex
-          -translate-y-1/2
-          justify-center
-        "
-      >
-        <motion.h1
-          initial={false}
-          animate={{
-            width: dimensions
-              ? introStarted
-                ? dimensions.expanded
-                : dimensions.compact
-              : "max-content",
-          }}
-          transition={{
-            width: {
-              duration: reducedMotion ? 0 : EXPAND_DURATION,
-              ease,
-            },
-          }}
-          className="
-  flex
-  items-center
-  justify-between
-  gap-x-3
-  sm:gap-x-6
-  whitespace-nowrap
-  font-medium
-  
-  leading-none
-  tracking-[-0.02em]
-text-[clamp(20px,5vw,26px)]
-md:text-[clamp(36px,3.6vw,58px)]"
-        >
-          <span ref={calmRef}>Calm</span>
-
-          <span className="italic" ref={byRef}>
-            Beyond
-          </span>
-
-          <span ref={designRef}>Design</span>
-        </motion.h1>
-      </div>
-
-      {/* LOADING SPINNER */}
-      <motion.div
-        initial={false}
-        animate={{
-          opacity: phase === "loading" ? 1 : 0,
-          y: phase === "loading" ? 0 : -10,
-        }}
-        transition={{
-          duration: 0.45,
-          ease,
-        }}
-        className="
-  pointer-events-none
-  absolute
-  bottom-6
-  right-4
-  z-40
-  sm:bottom-8
-  sm:right-5
-  md:bottom-10
-  md:right-8
-"
-        role="status"
-        aria-label="Loading Calero Studio"
-      >
-        <div
-          className={`
-            h-[23px]
-            w-[23px]
-            rounded-full
-            border-[1.5px]
-            border-white/20
-            border-t-white
-            ${reducedMotion ? "" : "animate-spin"}
-          `}
-        />
-      </motion.div>
-
-      {/* BOTTOM CONTENT */}
-      <div
-        className="
-          absolute
-          inset-x-4
-          bottom-6
-          z-20
-          flex
-          flex-col
-          gap-5
-          sm:inset-x-5
-          sm:bottom-8
-          md:inset-x-8
-          md:bottom-10
-          md:flex-row
-          md:items-end
-          md:justify-between
-        "
-      >
-        {/* LEFT — DESCRIPTION */}
-        <div
-          className="
-            max-w-[310px]
-            shrink-0
-            md:max-w-[225px]
-            lg:max-w-[310px]
+            z-0
+            flex
+            items-center
+            justify-center
+            bg-[#161310]
+            text-[#fbfbf9]
           "
         >
-          {[
-            "Thoughtfully designed lighting",
-            "for quieter, more considered spaces.",
-          ].map((line, index) => (
-            <div key={line} className="overflow-hidden">
-              <motion.p
-                initial={false}
-                animate={{
-                  y: introStarted ? "0%" : "115%",
-                  rotateX: introStarted ? 0 : -12,
-                  opacity: introStarted ? 1 : 0.7,
-                }}
-                transition={{
-                  duration: reducedMotion ? 0 : REVEAL_DURATION,
-                  delay: getDelay(DESCRIPTION_START + index * 0.12),
-                  ease,
-                }}
-                className="
-                  origin-bottom
-                  text-[14px]
-                  font-medium
-                  leading-[1.5]
-                  tracking-[-0.02em]
-                  md:text-[18px]
-                "
-              >
-                {line}
-              </motion.p>
-            </div>
-          ))}
-        </div>
-
-        {/* CENTER — INDEPENDENT POSITION */}
-        <div
-          className="
-            relative
-            z-30
-            overflow-hidden
-            text-[#eeeeec]
-            md:absolute
-            md:bottom-0
-md:left-[67%]            md:-translate-x-1/2
-            md:whitespace-nowrap
-            md:text-center
-          "
-        >
-          <motion.p
-            initial={false}
-            animate={{
-              y: introStarted ? "0%" : "115%",
-              opacity: introStarted ? 1 : 0,
-            }}
-            transition={{
-              duration: reducedMotion ? 0 : REVEAL_DURATION,
-              delay: getDelay(CENTER_TEXT_START),
-              ease,
-            }}
+          {/* PRELOADER TEXT REVEAL */}
+          <div
+            aria-label="Calm by Design"
             className="
-              text-[14px]
+              flex
+              items-center
+              justify-center
+              gap-x-[0.25em]
+              whitespace-nowrap
+              text-[22px]
               font-medium
-              hidden
-              sm:block
-              leading-[1.5]
-              tracking-[-0.02em]
-              text-[#eeeeec]
-              md:text-[18px]
+              leading-[1.2]
+              tracking-[-0.04em]
+              md:text-[34px]
             "
           >
-            Light creates atmosphere.
-          </motion.p>
-        </div>
+            {["Calm", "by", "Design"].map((word, index) => (
+              <span
+                key={word}
+                aria-hidden="true"
+                className="
+                  block
+                  overflow-hidden
+                  pb-[0.12em]
+                "
+              >
+                <motion.span
+                  initial={{
+                    y: "115%",
+                  }}
+                  animate={{
+                    y: "0%",
+                  }}
+                  transition={{
+                    duration: PRELOADER_TEXT_DURATION,
+                    delay: 0.08 + index * PRELOADER_TEXT_STAGGER,
+                    ease,
+                  }}
+                  className="
+                    block
+                    will-change-transform
+                  "
+                >
+                  {word}
+                </motion.span>
+              </span>
+            ))}
+          </div>
 
-        {/* RIGHT — EXPLORE */}
+          {/* LOADING SPINNER */}
+          <div
+            role="status"
+            aria-label="Loading Calero Studio"
+            className="
+              absolute
+              bottom-5
+              right-5
+              md:bottom-8
+              md:right-8
+            "
+          >
+            <div
+              className="
+                h-[23px]
+                w-[23px]
+                animate-spin
+                rounded-full
+                border-[1.5px]
+                border-white/20
+                border-t-white
+              "
+            />
+          </div>
+        </div>
+      )}
+
+      {/* LIGHT BACKGROUND REVEAL — FIRST LOAD ONLY */}
+      {!introFinished && !skipPreloader && !reducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={{
+            y: introStarted ? "0%" : "100%",
+          }}
+          transition={{
+            duration: BACKGROUND_DURATION,
+            ease: backgroundEase,
+          }}
+          className="
+            pointer-events-none
+            absolute
+            inset-0
+            z-10
+            bg-[#fbfbf9]
+            will-change-transform
+          "
+        />
+      )}
+
+      {/* DESCRIPTION — ALWAYS ANIMATED */}
+      <div
+        className="
+          relative
+          z-20
+          mb-14
+          w-full
+          overflow-hidden
+          md:absolute
+          md:left-[2%]
+          md:top-[25%]
+          md:mb-0
+          md:w-[50%]
+          md:max-w-[660px]
+        "
+      >
+        <motion.p
+          initial={false}
+          animate={{
+            y: introStarted ? "0%" : "110%",
+            opacity: introStarted ? 1 : 0,
+          }}
+          transition={{
+            duration,
+            delay: getDelay(DESCRIPTION_DELAY),
+            ease,
+          }}
+          className="
+            pb-[0.2em]
+            text-[clamp(26px,6.5vw,38px)]
+            font-medium
+            leading-[1.15]
+            tracking-[-0.025em]
+            md:text-[clamp(26px,2.2vw,42px)]
+          "
+        >
+          An exploration of light, atmosphere and the objects that shape our
+          everyday spaces.
+        </motion.p>
+      </div>
+
+      {/* LOWER CONTENT */}
+      <div
+        className="
+          relative
+          z-20
+          grid
+          w-full
+          grid-cols-1
+          items-end
+          gap-5
+          md:grid-cols-[28%_minmax(0,1fr)]
+          md:gap-6
+        "
+      >
+        {/* LEFT — VIDEO AND COLLECTION */}
         <div
           className="
             relative
-            z-30
             flex
-            justify-end
-            overflow-visible
-            md:ml-auto
+            w-[65%]
+            flex-col
+            gap-3
+            md:w-full
           "
         >
+          {/* COLLECTION LINK */}
           <motion.div
             initial={false}
             animate={{
-              y: introStarted ? "0%" : "120%",
+              y: introStarted ? 0 : 15,
               opacity: introStarted ? 1 : 0,
             }}
             transition={{
-              duration: reducedMotion ? 0 : REVEAL_DURATION,
-              delay: getDelay(EXPLORE_START),
+              duration,
+              delay: getDelay(COLLECTION_DELAY),
               ease,
             }}
+            className="flex justify-end"
           >
             <Link
               href="/shop"
@@ -539,16 +544,16 @@ md:left-[67%]            md:-translate-x-1/2
                 pointerEvents: introFinished ? "auto" : "none",
               }}
               className="
-    group
-    inline-flex
-    items-center
-    gap-3
-    text-[18px]
-    font-medium
-    leading-none
-    tracking-[-0.02em]
-    text-[#eeeeec]
-  "
+                group
+                inline-flex
+                items-center
+                gap-3
+                text-[16px]
+                font-normal
+                leading-none
+                tracking-[-0.02em]
+                md:text-[18px]
+              "
             >
               Collection
               <svg
@@ -558,22 +563,163 @@ md:left-[67%]            md:-translate-x-1/2
                 viewBox="0 0 24 24"
                 fill="none"
                 className="
-      transition-transform
-      duration-500
-      ease-[cubic-bezier(0.16,1,0.3,1)]
-      group-hover:translate-x-1
-    "
+                  transition-transform
+                  duration-500
+                  ease-[cubic-bezier(0.16,1,0.3,1)]
+                  group-hover:translate-x-1
+                "
               >
                 <path
                   d="M4 12H20M14 6L20 12L14 18"
                   stroke="currentColor"
-                  strokeWidth="1.3"
+                  strokeWidth="1.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
             </Link>
           </motion.div>
+
+          {/* VIDEO — ALWAYS ANIMATED */}
+          <div
+            className="
+              relative
+              aspect-[1.4]
+              w-full
+              overflow-hidden
+            "
+          >
+            <motion.div
+              initial={false}
+              animate={{
+                y: introStarted ? "0%" : "101%",
+              }}
+              transition={{
+                duration: reducedMotion ? 0 : 1.65,
+                delay: getDelay(VIDEO_DELAY),
+                ease,
+              }}
+              className="
+                absolute
+                inset-0
+                overflow-hidden
+                bg-[#e5e2dc]
+                will-change-transform
+              "
+            >
+              <motion.video
+                ref={videoRef}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+                onLoadedData={() => setVideoReady(true)}
+                onCanPlay={() => setVideoReady(true)}
+                onError={() => setVideoFailed(true)}
+                initial={false}
+                animate={{
+                  opacity: videoReady ? 1 : 0,
+                }}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.8,
+                  ease,
+                }}
+                className="
+                  absolute
+                  inset-0
+                  h-full
+                  w-full
+                  object-cover
+                "
+              >
+                <source src="/hero-bg-2.mp4" type="video/mp4" />
+              </motion.video>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* RIGHT — ANIMATED TITLE */}
+        <div
+          className="
+            relative
+            min-w-0
+            overflow-hidden
+            text-left
+          "
+          style={{
+            containerType: "inline-size",
+          }}
+        >
+          <h1
+            aria-label="Calero Studio"
+            style={{
+              fontSize: "34cqw",
+            }}
+            className="
+              m-0
+              grid
+              grid-cols-1
+              whitespace-nowrap
+              pb-[0.035em]
+              pt-[0.06em]
+              text-left
+              font-bold
+              leading-[0.8]
+              tracking-[-0.075em]
+            "
+          >
+            {/* CALERO */}
+            <span
+              aria-hidden="true"
+              className="
+                pointer-events-none
+                col-start-1
+                row-start-1
+                block
+              "
+            >
+              {"Calero".split("").map((letter, index) => (
+                <AnimatedLetter
+                  key={`calero-${index}`}
+                  letter={letter}
+                  index={index}
+                  word="calero"
+                  showStudio={showStudio}
+                  introStarted={introStarted}
+                  introFinished={introFinished}
+                  reducedMotion={!!reducedMotion}
+                  introDelay={LETTER_INTRO_DELAY}
+                />
+              ))}
+            </span>
+
+            {/* STUDIO */}
+            <span
+              aria-hidden="true"
+              className="
+                pointer-events-none
+                col-start-1
+                row-start-1
+                block
+              "
+            >
+              {"Studio".split("").map((letter, index) => (
+                <AnimatedLetter
+                  key={`studio-${index}`}
+                  letter={letter}
+                  index={index}
+                  word="studio"
+                  showStudio={showStudio}
+                  introStarted={introStarted}
+                  introFinished={introFinished}
+                  reducedMotion={!!reducedMotion}
+                  introDelay={LETTER_INTRO_DELAY}
+                />
+              ))}
+            </span>
+          </h1>
         </div>
       </div>
     </section>

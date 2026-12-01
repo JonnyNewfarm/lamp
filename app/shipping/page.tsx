@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import ScrollSection from "@/components/SmoothScroll";
+import ContactReveal from "@/components/ContactReveal";
+import TextReveal from "@/components/TextReveal";
 
 export const metadata: Metadata = {
   title: "Shipping | Calero Studio",
@@ -164,6 +166,51 @@ const shippingSections = [
   },
 ];
 
+const sectionTitleClass = `
+  text-[32px]
+  font-medium
+  leading-[1.1]
+  tracking-[-0.04em]
+  md:text-[clamp(36px,3vw,52px)]
+`;
+
+const bodyTextClass = `
+  text-[17px]
+  font-normal
+  leading-[1.5]
+  tracking-[-0.02em]
+  text-[#1a1817]/70
+  md:text-[19px]
+`;
+
+function Arrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="
+        shrink-0
+        transition-transform
+        duration-500
+        ease-[cubic-bezier(0.16,1,0.3,1)]
+        group-hover:translate-x-1
+        motion-reduce:transition-none
+      "
+    >
+      <path
+        d="M4 12H20M14 6L20 12L14 18"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function ShippingPage() {
   return (
     <main
@@ -174,227 +221,205 @@ export default function ShippingPage() {
       "
     >
       <ScrollSection>
-        <section className="px-4 pb-28 pt-36 md:px-9 md:pb-40">
+        <section
+          className="
+            px-5
+            pb-24
+            pt-36
+            md:px-12
+            md:pb-32
+          "
+        >
           <header>
-            <h1
+            {/* ========================================
+                MAIN TITLE
+            ======================================== */}
+
+            <ContactReveal
+              mode="mask"
+              immediate
+              duration={1}
               className="
                 mt-16
-                font-bueno
-                text-[13vw]
-                font-bold
-                uppercase
-                leading-[0.82]
-                sm:text-[12vw]
+                text-[clamp(56px,11vw,180px)]
                 md:mt-24
-                md:text-[10vw]
-                lg:text-[9vw]
               "
             >
-              Shipping
-            </h1>
+              <h1
+                className="
+                  font-medium
+                  leading-[0.95]
+                  tracking-[-0.065em]
+                "
+              >
+                Shipping
+              </h1>
+            </ContactReveal>
+
+            {/* ========================================
+                INTRODUCTION
+            ======================================== */}
 
             <div
               className="
                 mt-20
                 grid
-                gap-8
+                gap-10
                 md:mt-28
                 md:grid-cols-12
+                md:gap-8
               "
             >
-              <div className="md:col-span-4">
-                <p
-                  className="
-                    font-montserrat
-                    text-[10px]
-                    font-medium
-                    uppercase
-                    tracking-[0.07em]
-                    opacity-45
-                    md:text-xs
-                  "
-                >
-                  Delivery information
-                </p>
+              {/* LEFT */}
 
-                <h2
-                  className="
-                    mt-6
+              <div className="min-w-0 md:col-span-4">
+                <TextReveal
+                  as="h2"
+                  text="From our studio to your space"
+                  delay={0.1}
+                  className={`
                     max-w-sm
-                    font-bueno
-                    text-3xl
-                    font-bold
-                    uppercase
-                    leading-[0.9]
-                    md:text-5xl
-                  "
-                >
-                  From our studio to your space
-                </h2>
+                    ${sectionTitleClass}
+                  `}
+                />
               </div>
 
-              <div className="md:col-span-7 md:col-start-6">
-                <p
-                  className="
-                    max-w-2xl
-                    font-montserrat
-                    text-base
-                    font-normal
-                    leading-[1.65]
-                    text-[#1a1817]/60
-                    md:text-lg
-                  "
-                >
-                  Everything you need to know about order processing, estimated
-                  delivery times, tracking and shipping support when ordering
-                  from Calero Studio.
-                </p>
+              {/* RIGHT */}
 
-                <div
-                  className="
-                    mt-10
-                    flex
-                    flex-wrap
-                    gap-x-10
-                    gap-y-6
-                    md:mt-14
-                  "
-                >
-                  <ShippingHighlight
-                    label="Processing"
-                    value="1–5 business days"
-                  />
+              <div className="min-w-0 md:col-span-7 md:col-start-6">
+                <ContactReveal delay={0.12}>
+                  <p
+                    className="
+                      max-w-2xl
+                      text-[20px]
+                      font-normal
+                      leading-[1.35]
+                      tracking-[-0.025em]
+                      text-[#1a1817]/80
+                      md:text-[clamp(22px,2vw,32px)]
+                    "
+                  >
+                    Everything you need to know about order processing,
+                    estimated delivery times, tracking and shipping support when
+                    ordering from Calero Studio.
+                  </p>
+                </ContactReveal>
 
-                  <ShippingHighlight
-                    label="Transit"
-                    value="7–15 business days"
-                  />
+                <ContactReveal delay={0.22} className="mt-10 md:mt-14">
+                  <div
+                    className="
+                      flex
+                      flex-wrap
+                      gap-x-10
+                      gap-y-6
+                      lg:gap-x-14
+                    "
+                  >
+                    <ShippingHighlight
+                      label="Processing"
+                      value="1–5 business days"
+                    />
 
-                  <ShippingHighlight label="Shipping" value="Free" />
-                </div>
+                    <ShippingHighlight
+                      label="Transit"
+                      value="7–15 business days"
+                    />
+
+                    <ShippingHighlight label="Shipping" value="Free" />
+                  </div>
+                </ContactReveal>
               </div>
             </div>
           </header>
 
-          <div className="mt-28 space-y-24 md:mt-44 md:space-y-36">
+          {/* ========================================
+              SHIPPING SECTIONS
+          ======================================== */}
+
+          <div
+            className="
+              mt-24
+              space-y-20
+              md:mt-36
+              md:space-y-28
+            "
+          >
             {shippingSections.map((section) => (
-              <PolicySection
-                key={section.number}
-                number={section.number}
-                title={section.title}
-              >
+              <PolicySection key={section.number} title={section.title}>
                 {section.content}
               </PolicySection>
             ))}
           </div>
 
+          {/* ========================================
+              SHIPPING SUPPORT
+          ======================================== */}
+
           <section
             className="
-              mt-32
-              grid
-              gap-8
-              md:mt-48
-              md:grid-cols-12
+              mt-24
+              border-t
+              border-[#1a1817]/15
+              pt-10
+              md:mt-36
+              md:pt-14
             "
           >
-            <div className="md:col-span-4">
-              <p
+            <ContactReveal>
+              <div
                 className="
-                  font-montserrat
-                  text-[10px]
-                  font-medium
-                  uppercase
-                  tracking-[0.07em]
-                  opacity-45
-                  md:text-xs
+                  grid
+                  gap-10
+                  md:grid-cols-12
+                  md:gap-8
                 "
               >
-                Shipping support
-              </p>
+                {/* HEADING */}
 
-              <h2
-                className="
-                  mt-6
-                  max-w-sm
-                  font-bueno
-                  text-3xl
-                  font-bold
-                  uppercase
-                  leading-[0.9]
-                  md:text-5xl
-                "
-              >
-                Still waiting for your order?
-              </h2>
-            </div>
+                <div className="min-w-0 md:col-span-4">
+                  <h2
+                    className={`
+                      max-w-sm
+                      ${sectionTitleClass}
+                    `}
+                  >
+                    Still waiting for your order?
+                  </h2>
+                </div>
 
-            <div className="md:col-span-7 md:col-start-6">
-              <p
-                className="
-                  max-w-xl
-                  font-montserrat
-                  text-base
-                  font-normal
-                  leading-[1.65]
-                  text-[#1a1817]/60
-                  md:text-lg
-                "
-              >
-                Contact us with your order number and we will help you check the
-                latest shipment status.
-              </p>
+                {/* DESCRIPTION + LINK */}
 
-              <Link
-                href="/contact"
-                className="
-                  group
-                  mt-10
-                  inline-flex
-                  items-center
-                  gap-4
-                  font-bueno
-                  text-[clamp(2.75rem,4.5vw,5rem)]
-                  font-bold
-                  uppercase
-                  leading-[0.85]
-                  tracking-[-0.02em]
-                  transition-opacity
-                  hover:opacity-55
-                  md:mt-14
-                "
-              >
-                Contact us
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 32 32"
-                  fill="none"
-                  className="
-                    h-6
-                    w-6
-                    shrink-0
-                    transition-transform
-                    duration-300
-                    ease-[cubic-bezier(0.16,1,0.3,1)]
-                    group-hover:-translate-y-1
-                    group-hover:translate-x-1
-                    md:h-8
-                    md:w-8
-                  "
-                >
-                  <path
-                    d="M6 26L26 6"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                  />
+                <div className="min-w-0 md:col-span-7 md:col-start-6">
+                  <p className={`max-w-xl ${bodyTextClass}`}>
+                    Contact us with your order number and we will help you check
+                    the latest shipment status.
+                  </p>
 
-                  <path
-                    d="M13 6H26V19"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                  />
-                </svg>
-              </Link>
-            </div>
+                  <Link
+                    href="/contact"
+                    className="
+                      group
+                      mt-8
+                      inline-flex
+                      w-fit
+                      items-center
+                      gap-4
+                      text-[clamp(24px,3.2vw,48px)]
+                      font-medium
+                      leading-[1.2]
+                      tracking-[-0.04em]
+                      transition-opacity
+                      duration-300
+                      hover:opacity-55
+                      md:mt-12
+                    "
+                  >
+                    Contact us
+                    <Arrow />
+                  </Link>
+                </div>
+              </div>
+            </ContactReveal>
           </section>
         </section>
       </ScrollSection>
@@ -402,17 +427,21 @@ export default function ShippingPage() {
   );
 }
 
+// ========================================
+// SHIPPING HIGHLIGHT
+// ========================================
+
 function ShippingHighlight({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p
         className="
-          font-montserrat
-          text-[10px]
-          font-medium
-          uppercase
-          tracking-[0.07em]
-          opacity-40
+          text-[13px]
+          font-normal
+          leading-[1.3]
+          tracking-[-0.01em]
+          text-[#1a1817]/45
+          md:text-[14px]
         "
       >
         {label}
@@ -421,9 +450,11 @@ function ShippingHighlight({ label, value }: { label: string; value: string }) {
       <p
         className="
           mt-2
-          font-montserrat
-          text-base
+          text-[17px]
           font-normal
+          leading-[1.4]
+          tracking-[-0.02em]
+          md:text-[19px]
         "
       >
         {value}
@@ -432,71 +463,68 @@ function ShippingHighlight({ label, value }: { label: string; value: string }) {
   );
 }
 
+// ========================================
+// POLICY SECTION
+// ========================================
+
 function PolicySection({
-  number,
   title,
   children,
 }: {
-  number: string;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-8 md:grid-cols-12">
-      <div
-        className="
-          flex
-          items-start
-          justify-between
-          md:col-span-4
-          md:block
-        "
-      >
-        <h2
+    <section
+      className="
+        border-t
+        border-[#1a1817]/15
+        pt-8
+        md:pt-12
+      "
+    >
+      <ContactReveal duration={0.85}>
+        <div
           className="
-            max-w-sm
-            font-bueno
-            text-3xl
-            font-bold
-            uppercase
-            leading-[0.9]
-            md:text-5xl
+            grid
+            gap-6
+            md:grid-cols-12
+            md:gap-8
           "
         >
-          {title}
-        </h2>
+          {/* TITLE */}
 
-        <span
-          className="
-            font-montserrat
-            text-[10px]
-            font-medium
-            tracking-[0.04em]
-            opacity-35
-            md:mt-6
-            md:block
-          "
-        >
-          {number}
-        </span>
-      </div>
+          <div className="min-w-0 md:col-span-4">
+            <h2
+              className="
+                max-w-sm
+                text-[26px]
+                font-medium
+                leading-[1.15]
+                tracking-[-0.035em]
+                md:text-[clamp(28px,2.3vw,40px)]
+              "
+            >
+              {title}
+            </h2>
+          </div>
 
-      <div
-        className="
-          max-w-2xl
-          space-y-5
-          font-montserrat
-          text-base
-          font-normal
-          leading-[1.7]
-          text-[#1a1817]/65
-          md:col-span-7
-          md:col-start-6
-          md:text-lg
-        "
-      >
-        {children}
-      </div>
+          {/* CONTENT */}
+
+          <div
+            className={`
+              min-w-0
+              max-w-2xl
+              space-y-5
+              md:col-span-7
+              md:col-start-6
+              ${bodyTextClass}
+            `}
+          >
+            {children}
+          </div>
+        </div>
+      </ContactReveal>
     </section>
   );
 }

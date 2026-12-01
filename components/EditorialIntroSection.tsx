@@ -14,7 +14,7 @@ import TextReveal from "@/components/TextReveal";
 const categories = [
   {
     title: "Table",
-    image: "/images/lamp-grain-1.jpg",
+    image: "/images/table-lamp-1.jpg",
     href: "/shop?category=table-lamps",
     alt: "Table lamp",
   },
@@ -32,7 +32,7 @@ const categories = [
   },
   {
     title: "Floor",
-    image: "/images/floor-2.jpg",
+    image: "/images/floor-lamp.jpg",
     href: "/shop?category=floor-lamps",
     alt: "Floor lamp",
   },
@@ -164,28 +164,30 @@ export default function EditorialTextAssembleSection() {
         bg-[#fbfbf9]
         px-5
         py-10
+        
         text-[#1a1817]
         md:px-5
         md:py-10
         lg:px-5
-        lg:py-10
+        lg:py-18
       "
     >
       <div className="relative mx-auto w-full">
         {/* LARGE EDITORIAL TEXT */}
         <div className="relative w-full">
-          <TextReveal
-            text="Lighting and objects selected for rooms that feel slower, softer, and more intentional."
+          <p
             className="
               max-w-3xl
               text-[clamp(1.05rem,3vw,4.5rem)]
               font-medium
-              
               leading-[1.1]
               tracking-[-0.01em]
               text-[#131412]
             "
-          />
+          >
+            Lighting and objects selected for rooms that feel slower, softer,
+            and more intentional.
+          </p>
         </div>
 
         {/* CATEGORIES */}

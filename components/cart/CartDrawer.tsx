@@ -258,11 +258,11 @@ export default function CartDrawer() {
                   <p
                     className="
                       mt-5
-                      max-w-[340px]
-                      text-[15px]
+                      max-w-[500px]
+                      text-[18px]
                       font-normal
                       leading-[1.6]
-                      text-[#eeeeec]/55
+                      text-[#eeeeec]/80
                     "
                   >
                     Explore the collection and discover lighting made for

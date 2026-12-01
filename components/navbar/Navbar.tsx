@@ -8,13 +8,7 @@ import {
 } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import CartButton from "../cart/CartButton";
 import NavigationLink from "../NavigationLink";
@@ -33,11 +27,6 @@ const mobileLinks = [
   { href: "/shop", label: "Shop" },
   { href: "/contact", label: "Contact" },
 ];
-
-type HeroState = {
-  pathname: string;
-  active: boolean;
-};
 
 function FadeItem({
   index,
@@ -78,12 +67,8 @@ export default function Navbar() {
   const { scrollY } = useScroll();
 
   const [isNavigationVisible, setIsNavigationVisible] = useState(true);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const [heroState, setHeroState] = useState<HeroState>({
-    pathname,
-    active: pathname === "/",
-  });
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const previousScrollY = useRef(0);
 
@@ -91,138 +76,6 @@ export default function Navbar() {
     pathname !== "/" || stage === "navigation" || stage === "complete";
 
   const showNavbar = isNavigationVisible || isMenuOpen;
-
-  // HERO DETECTION
-  useLayoutEffect(() => {
-    if (pathname !== "/") {
-      setHeroState({
-        pathname,
-        active: false,
-      });
-      return;
-    }
-
-    let observedHero: HTMLElement | null = null;
-    let intersectionObserver: IntersectionObserver | null = null;
-    let resizeObserver: ResizeObserver | null = null;
-    let mutationObserver: MutationObserver | null = null;
-
-    const getTriggerY = () => (window.innerWidth >= 768 ? 38 : 32);
-
-    const updateHeroState = () => {
-      const triggerY = getTriggerY();
-      const hero = document.getElementById("calero-hero");
-
-      let active: boolean;
-
-      if (hero) {
-        active = hero.getBoundingClientRect().bottom > triggerY;
-      } else {
-        const fallbackHeight = Math.max(window.innerHeight, 560);
-
-        active = window.scrollY + triggerY < fallbackHeight;
-      }
-
-      setHeroState((previous) => {
-        if (previous.pathname === pathname && previous.active === active) {
-          return previous;
-        }
-
-        return { pathname, active };
-      });
-    };
-
-    const setupIntersectionObserver = () => {
-      intersectionObserver?.disconnect();
-
-      if (!observedHero) return;
-
-      const triggerY = Math.min(getTriggerY(), window.innerHeight - 2);
-
-      const bottomMargin = Math.max(0, window.innerHeight - triggerY - 1);
-
-      intersectionObserver = new IntersectionObserver(updateHeroState, {
-        root: null,
-        rootMargin: `-${triggerY}px 0px -${bottomMargin}px 0px`,
-        threshold: 0,
-      });
-
-      intersectionObserver.observe(observedHero);
-    };
-
-    const observeHero = () => {
-      const hero = document.getElementById("calero-hero");
-
-      if (!hero || observedHero === hero) return;
-
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-
-      observedHero = hero;
-
-      resizeObserver = new ResizeObserver(updateHeroState);
-
-      resizeObserver.observe(hero);
-
-      setupIntersectionObserver();
-      updateHeroState();
-
-      mutationObserver?.disconnect();
-    };
-
-    const handleScroll = () => {
-      observeHero();
-      updateHeroState();
-    };
-
-    const handleResize = () => {
-      observeHero();
-      setupIntersectionObserver();
-      updateHeroState();
-    };
-
-    updateHeroState();
-    observeHero();
-
-    if (!observedHero) {
-      mutationObserver = new MutationObserver(() => {
-        observeHero();
-        updateHeroState();
-      });
-
-      mutationObserver.observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
-    }
-
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("pageshow", handleScroll);
-
-    const frame = requestAnimationFrame(() => {
-      observeHero();
-      updateHeroState();
-    });
-
-    return () => {
-      cancelAnimationFrame(frame);
-
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("pageshow", handleScroll);
-
-      intersectionObserver?.disconnect();
-      resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
-    };
-  }, [pathname]);
-
-  const isOverHero =
-    heroState.pathname === pathname ? heroState.active : pathname === "/";
 
   // NAVBAR VISIBILITY
   useMotionValueEvent(scrollY, "change", (currentScrollY) => {
@@ -264,10 +117,8 @@ export default function Navbar() {
   }, [isMenuOpen]);
 
   // COLORS
-  const useLightText = isOverHero || isMenuOpen;
-
-  const navbarTextColor = useLightText
-    ? "text-[#eeeeec] dark:text-[#eeeeec]"
+  const navbarTextColor = isMenuOpen
+    ? "text-[#eeeeec]"
     : "text-[#1a1817] dark:text-[#eeeeec]";
 
   return (
@@ -364,7 +215,7 @@ export default function Navbar() {
             <div className="flex flex-col items-start gap-y-0.5">
               <span>Calm by Design</span>
               <span>Made for quieter spaces</span>
-            </div>{" "}
+            </div>
           </FadeItem>
 
           {/* 03 — SECOND TAGLINE */}

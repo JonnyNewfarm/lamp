@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import TextReveal from "@/components/TextReveal";
 
-import ProductEditorialDetails from "./ProductEditorialDetails";
 import ProductFullscreenGallery from "./ProductFullscreenGallery";
 import ProductGallery from "./ProductGallery";
 import ProductInformation from "./ProductInformation";
@@ -53,50 +53,67 @@ export default function ProductDetailsClient({
         min-h-screen
         bg-[#fbfbf9]
         px-6
-        py-24
+        pb-24
+        pt-28
         text-[#1a1817]
         md:px-12
+        md:pt-36
       "
     >
-      <div className="mb-10 mt-5">
+      {/* BACK TO SHOP */}
+      <div className="mb-8 md:mb-10">
         <Link
           href="/shop"
           className="
-      group
-      relative
-      flex
-      w-fit
-      cursor-pointer
-      items-center
-      gap-x-2
-      
-      text-sm
-      leading-normal
-      text-[#1a1817]/55
-      transition-colors
-      duration-300
-      hover:text-[#1a1817]
-    "
+            group
+            inline-flex
+            w-fit
+            items-center
+            gap-3
+            text-[16px]
+            font-normal
+            leading-none
+            tracking-[-0.025em]
+            md:text-[18px]
+          "
         >
-          <span
+          <svg
             aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
             className="
-        pointer-events-none
-        inline-block
-        transition-transform
-        duration-500
-        ease-[cubic-bezier(0.16,1,0.3,1)]
-        group-hover:-translate-x-1
-      "
+              shrink-0
+              transition-transform
+              duration-500
+              ease-[cubic-bezier(0.16,1,0.3,1)]
+              group-hover:-translate-x-1
+            "
           >
-            ←
-          </span>
+            <path
+              d="M20 12H4M10 6L4 12L10 18"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
 
-          <span className="pointer-events-none">Back to shop</span>
+          <TextReveal as="span" text="Back to shop" className="inline-block" />
         </Link>
       </div>
 
-      <div className="grid gap-12 lg:grid-cols-12">
+      {/* PRODUCT DETAILS */}
+      <div
+        className="
+          grid
+          gap-10
+          lg:grid-cols-12
+          lg:gap-12
+          xl:gap-16
+        "
+      >
         <ProductGallery
           productTitle={product.title}
           images={galleryImages}
@@ -122,8 +139,6 @@ export default function ProductDetailsClient({
           onAddToCart={handleAddToCart}
         />
       </div>
-
-      <ProductEditorialDetails />
 
       <ProductFullscreenGallery
         open={fullscreenOpen}
