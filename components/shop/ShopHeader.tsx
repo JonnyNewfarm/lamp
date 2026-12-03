@@ -58,9 +58,11 @@ export default function ShopHeader({
             }}
             className="
               text-[32px]
-              font-medium
+              font-bold
+              font-display
+              uppercase
               leading-[1.15]
-              tracking-[-0.04em]
+              tracking-[-0.01em]
               md:text-[clamp(36px,3vw,52px)]
             "
           >

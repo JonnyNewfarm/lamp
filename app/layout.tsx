@@ -45,6 +45,33 @@ const eudoxus = localFont({
   display: "swap",
 });
 
+const nohemi = localFont({
+  src: [
+    {
+      path: "../public/fonts/Nohemi-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/Nohemi-Bold.woff2",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/Nohemi-ExtraBold.woff2",
+      weight: "800",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/Nohemi-Black.woff2",
+      weight: "900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-nohemi",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Calero Studio",
   description: "Modern lighting for contemporary homes",
@@ -60,7 +87,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${eudoxus.className} ${eudoxus.variable}`}>
+      <body
+        className={`
+          ${eudoxus.className}
+          ${eudoxus.variable}
+          ${nohemi.variable}
+        `}
+      >
         <CartProvider>
           <div className="relative min-h-screen w-full">
             <HeroIntroProvider>

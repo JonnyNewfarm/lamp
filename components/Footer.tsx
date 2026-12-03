@@ -19,13 +19,14 @@ const shopLinks = [
 
 type FooterColumnProps = {
   title: string;
+  alignRight?: boolean;
   links: {
     label: string;
     href: string;
   }[];
 };
 
-function FooterColumn({ title, links }: FooterColumnProps) {
+function FooterColumn({ title, links, alignRight = false }: FooterColumnProps) {
   const pathname = usePathname();
 
   function isActive(href: string) {
@@ -45,7 +46,14 @@ function FooterColumn({ title, links }: FooterColumnProps) {
   }
 
   return (
-    <nav aria-label={title} className="flex flex-col items-start gap-2">
+    <nav
+      aria-label={title}
+      className={`
+        flex flex-col gap-0.5
+        md:items-start md:gap-2 md:text-left
+        ${alignRight ? "items-end text-right" : "items-start"}
+      `}
+    >
       {links.map((link) => {
         const active = isActive(link.href);
 
@@ -55,13 +63,15 @@ function FooterColumn({ title, links }: FooterColumnProps) {
             href={link.href}
             aria-current={pathname === link.href ? "page" : undefined}
             className={`
-              text-[14px]
-              leading-[1.4]
-              tracking-[-0.025em]
+              text-[clamp(20px,6vw,28px)]
+              leading-[1.18]
+              tracking-[-0.035em]
               transition-opacity
               duration-300
               md:text-[18px]
-              ${active ? "font-semibold" : "font-normal hover:opacity-50"}
+              md:leading-[1.4]
+              md:tracking-[-0.025em]
+              ${active ? "font-bold" : "font-medium hover:opacity-50"}
             `}
           >
             {link.label}
@@ -80,41 +90,50 @@ export default function Footer() {
       className="
         relative
         flex
-        min-h-[70vh]
+        min-h-[85svh]
         flex-col
         overflow-hidden
-        border-t
-        border-black/10
         bg-[#fbfbf9]
-        px-5
-        pb-6
-        pt-5
+        px-[4%]
+        pb-5
+        pt-[16svh]
+        font-medium
         text-[#1a1817]
+        md:min-h-[70vh]
+        md:border-t
+        md:border-black/10
+        md:px-5
+        md:pb-6
         md:pt-28
         lg:pt-5
       "
     >
       {/* MAIN FOOTER */}
+
       <div
         className="
           grid
           grid-cols-1
           items-start
-          gap-y-14
+          gap-y-10
           md:grid-cols-12
           md:gap-x-6
+          md:gap-y-14
           lg:gap-x-8
         "
       >
         {/* EDITORIAL TEXT */}
+
         <div className="md:col-span-5 lg:col-span-6">
           <p
             className="
               max-w-[580px]
-              text-[clamp(30px,2vw,58px)]
-              font-medium
-              leading-[1.08]
+              text-[clamp(25px,7vw,36px)]
+              font-bold
+              leading-[1.15]
               tracking-[-0.035em]
+              md:text-[clamp(30px,2vw,58px)]
+              md:leading-[1.08]
             "
           >
             Considered lighting
@@ -123,24 +142,31 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* NAVIGATION */}
+        {/* NAVIGATION + CONTACT */}
+
         <div
           className="
             grid
             grid-cols-2
+            items-start
             gap-x-5
-            gap-y-10
+            gap-y-[10svh]
             md:col-span-7
             md:gap-y-4
             lg:col-span-6
             lg:grid-cols-[0.8fr_1fr_1.4fr]
           "
         >
+          {/* LEFT NAVIGATION */}
+
           <FooterColumn title="Explore" links={shopLinks} />
 
-          <FooterColumn title="Information" links={footerLinks} />
+          {/* RIGHT NAVIGATION */}
+
+          <FooterColumn title="Information" links={footerLinks} alignRight />
 
           {/* CONTACT */}
+
           <div className="col-span-2 lg:col-span-1">
             <div
               className="
@@ -148,18 +174,25 @@ export default function Footer() {
                 flex-col
                 items-start
                 gap-2
-                text-[14px]
-                leading-[1.4]
-                tracking-[-0.025em]
+                text-[clamp(20px,5vw,28px)]
+                font-medium
+                leading-[1.25]
+                tracking-[-0.035em]
                 md:text-[18px]
+                md:leading-[1.4]
+                md:tracking-[-0.025em]
               "
             >
               <a
                 href="mailto:support@calero.studio"
                 className="
+                  underline
+                  decoration-[1px]
+                  underline-offset-4
                   transition-opacity
                   duration-300
                   hover:opacity-50
+                  md:no-underline
                 "
               >
                 support@calero.studio
@@ -172,6 +205,7 @@ export default function Footer() {
       </div>
 
       {/* BOTTOM FOOTER */}
+
       <div
         className="
           mt-auto
@@ -179,61 +213,58 @@ export default function Footer() {
           grid-cols-2
           items-end
           gap-x-4
-          gap-y-6
-          pt-20
-          text-[12px]
-          font-medium
+          pt-[14svh]
+          text-[clamp(12px,3.8vw,16px)]
+          font-bold
           leading-[1.4]
-          tracking-[-0.015em]
+          tracking-[-0.025em]
           md:grid-cols-4
           md:gap-y-4
           md:pt-16
           md:text-[15px]
+          md:tracking-[-0.015em]
         "
       >
         {/* COPYRIGHT */}
-        <span
-          className="
-            col-start-1
-            row-start-2
-            md:row-start-1
-          "
-        >
+
+        <span className="col-start-1 row-start-1 whitespace-nowrap">
           © Calero Studio {year}
         </span>
 
         {/* TAGLINE */}
+
         <span className="hidden md:col-start-2 md:row-start-1 md:block">
           Calm by design.
         </span>
 
-        {/* CREDIT */}
+        {/* CREDIT — DESKTOP ONLY */}
+
         <Link
           href="https://www.jonasnygaard.com"
           target="_blank"
           rel="noopener noreferrer"
           className="
-            col-span-2
-            col-start-1
-            row-start-1
+            hidden
             w-fit
             transition-opacity
             duration-300
             hover:opacity-50
-            md:col-span-1
             md:col-start-3
+            md:row-start-1
+            md:block
           "
         >
           Design & Development — Newfarm Studio
         </Link>
 
         {/* BACK TO TOP */}
+
         <Link
           href="#top"
           className="
             group
             col-start-2
-            row-start-2
+            row-start-1
             inline-flex
             w-fit
             items-center
@@ -241,7 +272,6 @@ export default function Footer() {
             justify-self-end
             whitespace-nowrap
             md:col-start-4
-            md:row-start-1
           "
         >
           Back to top

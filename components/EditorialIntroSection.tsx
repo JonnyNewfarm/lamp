@@ -97,7 +97,7 @@ function CategoryLabel({ title }: { title: string }) {
         items-center
         whitespace-nowrap
         text-[15px]
-        font-medium
+        font-bold
         leading-[1.4]
         tracking-[-0.025em]
         md:text-[18px]
@@ -172,21 +172,49 @@ export default function EditorialTextAssembleSection() {
     >
       <div className="relative mx-auto w-full">
         {/* LARGE EDITORIAL TEXT */}
+
+        {/* LARGE EDITORIAL TEXT */}
+
         <p
           className="
-            max-w-3xl
-            text-[clamp(1.05rem,3vw,4.5rem)]
-            font-medium
-            leading-[1.1]
-            tracking-[-0.01em]
-            text-[#131412]
-          "
+    w-full
+    text-[clamp(24px,5.8vw,38px)]
+    font-medium
+    leading-[1.15]
+    tracking-[-0.035em]
+    text-[#131412]
+    md:w-[90%]
+    md:text-[clamp(30px,2.85vw,56px)]
+  "
         >
-          Lighting and objects selected for rooms that feel slower, softer, and
-          more intentional.
+          <span
+            className="
+      inline-block
+      w-[38%]
+      whitespace-nowrap
+      align-baseline
+      text-[13px]
+      font-medium
+      leading-none
+      tracking-[-0.02em]
+      md:w-[24%]
+      md:text-[clamp(16px,1.6vw,28px)]
+    "
+          >
+            Collection 2026
+          </span>
+          A quiet collection built around warm materials, soft silhouettes and
+          considered light.
+          <span className="mt-5 block md:mt-0 md:inline">
+            {" "}
+            Each piece is thoughtfully selected to bring warmth and a sense of
+            calm into everyday spaces, creating an inviting atmosphere that
+            feels effortless and timeless.
+          </span>
         </p>
 
         {/* CATEGORIES */}
+
         <div
           className="
             mt-20
@@ -217,6 +245,7 @@ export default function EditorialTextAssembleSection() {
         </div>
 
         {/* BOTTOM TEXT */}
+
         <div
           className="
             mt-24
@@ -232,6 +261,7 @@ export default function EditorialTextAssembleSection() {
           "
         >
           {/* LEFT */}
+
           <TextReveal
             text="Light changes how a room feels."
             className="
@@ -239,6 +269,7 @@ export default function EditorialTextAssembleSection() {
               max-w-[240px]
               text-[15px]
               leading-[1.35]
+              font-medium
               tracking-[-0.025em]
               md:block
               md:text-[clamp(16px,1.2vw,22px)]
@@ -246,6 +277,7 @@ export default function EditorialTextAssembleSection() {
           />
 
           {/* CENTER */}
+
           <div className="md:mr-8 md:justify-self-end">
             <Link
               href="/shop"
@@ -255,9 +287,11 @@ export default function EditorialTextAssembleSection() {
                 items-center
                 gap-3
                 text-[15px]
-                font-medium
+                font-bold
+                
+                uppercase
                 leading-[1.35]
-                tracking-[-0.025em]
+                tracking-[-0.01em]
                 md:text-[clamp(16px,1.2vw,22px)]
               "
             >
@@ -294,14 +328,16 @@ export default function EditorialTextAssembleSection() {
           </div>
 
           {/* RIGHT */}
+
           <TextReveal
-            text="A quiet collection built around warm materials, soft silhouettes and considered light. Each piece is thoughtfully selected to bring warmth and a sense of calm into everyday spaces, creating an inviting atmosphere that feels effortless and timeless."
+            text="Lighting and objects selected for rooms that feel slower, softer, and more intentional."
             delay={0.08}
             className="
               min-w-0
               max-w-[470px]
               text-[17px]
               leading-[1.32]
+              font-medium
               tracking-[-0.025em]
               md:justify-self-end
               md:text-[clamp(18px,1.45vw,26px)]

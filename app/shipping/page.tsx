@@ -241,15 +241,17 @@ export default function ShippingPage() {
               duration={1}
               className="
                 mt-16
-                text-[clamp(56px,11vw,180px)]
+                text-[clamp(56px,8vw,180px)]
                 md:mt-24
               "
             >
               <h1
                 className="
                   font-medium
+                  font-display
+                  uppercase
                   leading-[0.95]
-                  tracking-[-0.065em]
+                  tracking-[-0.01em]
                 "
               >
                 Shipping

@@ -92,7 +92,9 @@ export default function ProductInformation({
             max-w-[15ch]
             overflow-hidden
             text-[clamp(32px,7vw,48px)]
-            font-medium
+            font-bold
+            uppercase
+            font-display
             leading-[1.15]
             tracking-[-0.04em]
             md:text-[clamp(36px,4vw,56px)]

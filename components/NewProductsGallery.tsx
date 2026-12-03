@@ -10,6 +10,7 @@ type ProductItem = {
   price: number;
   category: string;
   image: string;
+  lifestyleImage: string | null;
 };
 
 type NewProductsGalleryProps = {
@@ -17,7 +18,7 @@ type NewProductsGalleryProps = {
 };
 
 function cleanTitle(title: string) {
-  return title.split(/[–-]/)[0].trim();
+  return title.split(/\s+[–—-]\s+/)[0].trim();
 }
 
 function Arrow() {
@@ -49,165 +50,96 @@ function Arrow() {
   );
 }
 
-function ProductRow({ product }: { product: ProductItem }) {
+function ProductCard({ product }: { product: ProductItem }) {
   const title = cleanTitle(product.title);
   const href = `/products/${product.slug}`;
 
   return (
-    <article
-      className="
-        relative
-        grid
-        grid-cols-2
-        items-start
-        gap-x-5
-        gap-y-7
-        border-t
-        border-[#1a1817]/15
-        pb-16
-        pt-5
-        last:border-b
-        md:pb-24
-        md:pt-7
-        lg:grid-cols-12
-        lg:gap-x-7
-        lg:pb-32
-        lg:pt-9
-      "
-    >
-      {/* PRODUCT IMAGE */}
-      <Link
-        href={href}
-        aria-label={`View ${title}`}
-        className="
-          group
-          relative
-          col-start-1
-          row-start-1
-          block
-          aspect-[4/5]
-          w-full
-          cursor-pointer
-          overflow-hidden
-          bg-[#e4e2de]
-          lg:col-span-2
-        "
-      >
-        <Image
-          src={product.image}
-          alt={title}
-          fill
-          sizes="(min-width: 1024px) 17vw, 50vw"
-          loading="lazy"
-          draggable={false}
-          className="
-            select-none
-            object-cover
-            transition-transform
-            duration-[900ms]
-            ease-[cubic-bezier(0.16,1,0.3,1)]
-            group-hover:scale-[1.045]
-            motion-reduce:transition-none
-          "
-        />
-      </Link>
+    <article className="min-w-0 snap-start">
+      <Link href={href} className="group block w-full cursor-pointer">
+        {/* PRODUCT IMAGE */}
 
-      {/* PRODUCT DESCRIPTION */}
-      <div
-        className="
-          col-span-2
-          col-start-1
-          row-start-2
-          min-w-0
-          lg:col-span-5
-          lg:col-start-5
-          lg:row-start-1
-        "
-      >
-        <p
+        <div
           className="
-            max-w-[740px]
-            text-[clamp(22px,5vw,32px)]
-            font-normal
-            leading-[1.12]
-            tracking-[-0.035em]
-            lg:text-[clamp(28px,2.8vw,56px)]
+            relative
+            aspect-[4/5]
+            w-full
+            overflow-hidden
+            bg-[#f1f1ef]
           "
         >
-          {product.description}
-        </p>
-      </div>
+          <Image
+            src={product.image}
+            alt={title}
+            fill
+            sizes="
+              (min-width: 1024px) 25vw,
+              (min-width: 640px) 33vw,
+              50vw
+            "
+            loading="lazy"
+            draggable={false}
+            className="
+              select-none
+              object-contain
+            "
+          />
 
-      {/* PRODUCT INFORMATION */}
-      <div
-        className="
-          col-start-2
-          row-start-1
-          flex
-          min-w-0
-          flex-col
-          items-end
-          text-right
-          lg:col-span-2
-          lg:col-start-11
-        "
-      >
+          {/* LIFESTYLE IMAGE — HOVER */}
+
+          {product.lifestyleImage && (
+            <Image
+              src={product.lifestyleImage}
+              alt=""
+              aria-hidden="true"
+              fill
+              sizes="
+                (min-width: 1024px) 25vw,
+                (min-width: 640px) 33vw,
+                50vw
+              "
+              loading="lazy"
+              draggable={false}
+              className="
+                pointer-events-none
+                select-none
+                bg-[#f1f1ef]
+                object-cover
+                opacity-0
+                transition-opacity
+                duration-500
+                ease-in-out
+                group-hover:opacity-100
+                group-focus-visible:opacity-100
+                motion-reduce:transition-none
+              "
+            />
+          )}
+        </div>
+
+        {/* PRODUCT NAME + PRICE */}
+
         <h3
           className="
-            text-[16px]
+            mt-2
+            font-sans
+            text-[14px]
             font-medium
-            leading-[1.25]
-            tracking-[-0.025em]
-            md:text-[20px]
-            lg:text-[clamp(18px,1.35vw,24px)]
+            leading-[1.4]
+            tracking-[-0.02em]
+            md:mt-3
+            md:text-[18px]
+            lg:text-[clamp(16px,1.15vw,22px)]
           "
         >
           {title}
+
+          <span className="whitespace-nowrap">
+            {" — "}
+            {formatPrice(product.price)}
+          </span>
         </h3>
-
-        <span
-          className="
-            mt-1
-            text-[14px]
-            font-normal
-            leading-[1.4]
-            tracking-[-0.02em]
-            text-[#1a1817]/80
-            md:text-[16px]
-            lg:text-[18px]
-          "
-        >
-          {formatPrice(product.price)}
-        </span>
-
-        <Link
-          href={href}
-          aria-label={`View ${title}`}
-          className="
-            group
-            absolute
-            bottom-5
-            right-0
-            inline-flex
-            cursor-pointer
-            items-center
-            gap-2
-            whitespace-nowrap
-            text-[14px]
-            font-semibold
-            leading-[1.35]
-            tracking-[-0.025em]
-            md:bottom-7
-            md:gap-3
-            md:text-[16px]
-            lg:bottom-9
-            lg:text-[18px]
-          "
-        >
-          View product
-          <Arrow />
-        </Link>
-      </div>
+      </Link>
     </article>
   );
 }
@@ -216,13 +148,14 @@ export default function NewProductsGallery({
   products,
 }: NewProductsGalleryProps) {
   const visibleProducts = products.slice(0, 6);
-  const productCount = String(visibleProducts.length).padStart(2, "0");
 
   return (
-    <div
+    <section
       className="
         relative
-        px-5
+        w-full
+        overflow-hidden
+        bg-[#fbfbf9]
         pb-20
         pt-24
         text-[#1a1817]
@@ -233,19 +166,22 @@ export default function NewProductsGallery({
       "
     >
       {/* HEADING + VIEW ALL */}
+
       <div
         className="
-          mb-6
+          mb-5
           flex
           items-center
           justify-between
           gap-4
-          md:mb-9
+          px-5
+          md:mb-7
+          lg:px-7
         "
       >
         <h2
           className="
-            whitespace-nowrap
+            font-sans
             text-[15px]
             font-medium
             leading-[1.3]
@@ -253,7 +189,7 @@ export default function NewProductsGallery({
             md:text-[21px]
           "
         >
-          Added lately ({productCount})
+          Added lately
         </h2>
 
         <Link
@@ -263,13 +199,16 @@ export default function NewProductsGallery({
             inline-flex
             shrink-0
             items-center
-            gap-3
+            gap-2
             whitespace-nowrap
-            text-[15px]
-            font-medium
+            font-sans
+            text-[14px]
+            font-bold
+            uppercase
             leading-[1.3]
             tracking-[-0.025em]
-            md:text-[21px]
+            md:gap-3
+            md:text-[18px]
           "
         >
           View all products
@@ -277,12 +216,36 @@ export default function NewProductsGallery({
         </Link>
       </div>
 
-      {/* PRODUCT ROWS */}
-      <div className="w-full">
+      {/* HORIZONTAL PRODUCT GALLERY */}
+
+      <div
+        className="
+          grid
+          w-full
+          auto-cols-[48%]
+          grid-flow-col
+          items-start
+          gap-2
+          overflow-x-auto
+          overscroll-x-contain
+          snap-x
+          snap-proximity
+          scroll-pl-5
+          px-5
+          pb-3
+          [scrollbar-width:none]
+          [&::-webkit-scrollbar]:hidden
+          sm:auto-cols-[32%]
+          md:gap-3
+          lg:auto-cols-[24%]
+          lg:scroll-pl-7
+          lg:px-7
+        "
+      >
         {visibleProducts.map((product) => (
-          <ProductRow key={product.id} product={product} />
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

@@ -9,6 +9,8 @@ import {
   useReducedMotion,
 } from "framer-motion";
 
+import lampImage from "../public/bg-lamp.jpg";
+
 export default function BackgroundLamp() {
   const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
@@ -23,10 +25,7 @@ export default function BackgroundLamp() {
   return (
     <section
       ref={sectionRef}
-      className="
-        relative h-svh w-full overflow-hidden
-        sm:h-[140svh]
-      "
+      className="relative h-svh w-full overflow-hidden sm:h-[140svh]"
     >
       <motion.div
         style={{
@@ -36,16 +35,14 @@ export default function BackgroundLamp() {
         className="absolute inset-0"
       >
         <Image
-          src="/bg-lamp.jpg"
+          src={lampImage}
           alt="Calero Studio lighting"
-          fill
           sizes="100vw"
           loading="lazy"
           draggable={false}
           className="
-            select-none
-            object-cover
-            object-center
+            block h-full w-full
+            select-none object-cover object-center
           "
         />
       </motion.div>

@@ -116,10 +116,7 @@ export default function Navbar() {
     };
   }, [isMenuOpen]);
 
-  // COLORS
-  const navbarTextColor = isMenuOpen
-    ? "text-[#eeeeec]"
-    : "text-[#1a1817] dark:text-[#eeeeec]";
+  const navbarTextColor = isMenuOpen ? "text-[#eeeeec]" : "text-[#1a1817]";
 
   return (
     <>
@@ -189,7 +186,7 @@ export default function Navbar() {
                 items-center
                 whitespace-nowrap
                 text-xl
-                font-medium
+                font-bold
                 leading-[1.2]
                 md:text-[20px]
               "
@@ -212,7 +209,7 @@ export default function Navbar() {
               md:block
             "
           >
-            <div className="flex flex-col items-start gap-y-0.5">
+            <div className="flex flex-col font-bold items-start gap-y-0.5">
               <span>Calm by Design</span>
               <span>Made for quieter spaces</span>
             </div>
@@ -227,7 +224,7 @@ export default function Navbar() {
               shrink-0
               whitespace-nowrap
               text-[20px]
-              font-medium
+              font-bold
               leading-[1.2]
               md:block
             "
@@ -247,7 +244,7 @@ export default function Navbar() {
               gap-y-0.5
               whitespace-nowrap
               text-[20px]
-              font-medium
+              font-bold
               leading-[1.2]
               tracking-[-0.02em]
               md:flex
@@ -277,7 +274,7 @@ export default function Navbar() {
               shrink-0
               whitespace-nowrap
               text-[20px]
-              font-medium
+              font-bold
               leading-[1.2]
               tracking-[-0.02em]
               md:block

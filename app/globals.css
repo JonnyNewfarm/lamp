@@ -5,7 +5,7 @@
 
 @theme inline {
   --font-sans: var(--font-eudoxus);
-  --font-display: var(--font-eudoxus);
+  --font-display: var(--font-nohemi);
 }
 
 /* GLOBAL */

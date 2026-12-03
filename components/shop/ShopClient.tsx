@@ -17,7 +17,7 @@ export default function ShopHero() {
         className="
           max-w-[620px]
           text-xl
-          font-normal
+          font-medium
           leading-[1.2]
           tracking-[-0.01em]
           text-[#161310]

@@ -40,10 +40,12 @@ export default async function NewProducts() {
   }
 
   const productItems = products.map((product) => {
-    const image =
-      product.images[0]?.url ??
-      product.variants[0]?.images[0]?.url ??
+    const productImage =
+      product.variants.flatMap((variant) => variant.images)[0]?.url ??
       "/images/placeholder.jpg";
+
+    const lifestyleImage =
+      product.images.find((image) => image.url !== productImage)?.url ?? null;
 
     return {
       id: product.id,
@@ -52,7 +54,8 @@ export default async function NewProducts() {
       description: product.description ?? "",
       price: product.price,
       category: product.category?.name ?? "Product",
-      image,
+      image: productImage,
+      lifestyleImage,
     };
   });
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -7,14 +8,24 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useHeroIntro } from "./HeroIntroContext";
 
 const ease = [0.16, 1, 0.3, 1] as const;
-const wordEase = [0.45, 0, 0.25, 1] as const;
 const backgroundEase = [0.76, 0, 0.24, 1] as const;
 
 const MIN_LOADING_TIME = 1350;
 const MAX_LOADING_TIME = 10000;
 
-const SCROLL_TRIGGER = 45;
-const SCROLL_RESET = 15;
+// Paths relative to /public. Replace these with your preferred hero images.
+const HERO_IMAGES = [
+  { src: "/hero-lamp-1.jpg" },
+  { src: "/hero-lamp-2.jpg" },
+  { src: "/hero-lamp-3.jpg" },
+  { src: "/hero-tall.jpg" },
+
+  { src: "/hero-small-1.jpg" },
+] as const;
+
+const IMAGE_SCROLL_START = 15;
+const IMAGE_SCROLL_STEP = 45;
+const IMAGE_SCROLL_HYSTERESIS = 8;
 
 type Phase = "loading" | "playing" | "done";
 
@@ -30,17 +41,21 @@ function shouldSkipPreloader() {
   return navigation ? new URL(navigation.name).pathname !== "/" : false;
 }
 
+/* =========================================
+HERO
+========================================= */
+
 export default function CaleroHero() {
   const { setIntroStage } = useHeroIntro();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion() ?? false;
 
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const skipDecision = useRef<boolean | null>(null);
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [skipPreloader, setSkipPreloader] = useState(false);
-  const [showStudio, setShowStudio] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
+  const [activeImage, setActiveImage] = useState(0);
 
   const introStarted = phase !== "loading";
   const introFinished = phase === "done";
@@ -48,22 +63,23 @@ export default function CaleroHero() {
   const timings = skipPreloader
     ? {
         description: 0.5,
-        video: 0.25,
+        image: 0.25,
         collection: 0.75,
-        letter: 0.3,
       }
     : {
         description: 1.2,
-        video: 1.1,
+        image: 1.1,
         collection: 1.35,
-        letter: 1.15,
       };
 
-  // INTRO & ASSET LOADING
-  useLayoutEffect(() => {
-    const video = videoRef.current;
+  /* =========================================
+  INTRO & ASSET LOADING
+  ========================================= */
 
-    if (!video) return;
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+
+    if (!section) return;
 
     const skip = (skipDecision.current ??= shouldSkipPreloader());
 
@@ -84,7 +100,7 @@ export default function CaleroHero() {
 
     let minimumPassed = false;
     let fontsReady = false;
-    let videoSettled = false;
+    let imageSettled = false;
 
     function schedule(callback: () => void, delay: number) {
       timers.push(window.setTimeout(callback, delay));
@@ -128,25 +144,9 @@ export default function CaleroHero() {
     }
 
     function checkReady() {
-      if (minimumPassed && fontsReady && videoSettled) {
+      if (minimumPassed && fontsReady && imageSettled) {
         start();
       }
-    }
-
-    function onVideoReady() {
-      if (cancelled) return;
-
-      setVideoReady(true);
-      videoSettled = true;
-
-      checkReady();
-    }
-
-    function onVideoError() {
-      if (cancelled) return;
-
-      videoSettled = true;
-      checkReady();
     }
 
     function onFontsReady() {
@@ -160,14 +160,21 @@ export default function CaleroHero() {
       if (media.matches) finish();
     }
 
-    video.addEventListener("loadeddata", onVideoReady);
-    video.addEventListener("canplay", onVideoReady);
-    video.addEventListener("error", onVideoError);
+    const image = imageRef.current;
+
+    function checkImage() {
+      if (cancelled) return;
+
+      imageSettled = !image || image.complete;
+      checkReady();
+    }
+
+    image?.addEventListener("load", checkImage);
+    image?.addEventListener("error", checkImage);
 
     media.addEventListener("change", onMotionChange);
 
-    if (video.readyState >= 2) onVideoReady();
-    if (video.error) onVideoError();
+    checkImage();
 
     if (media.matches) {
       finish();
@@ -199,66 +206,70 @@ export default function CaleroHero() {
       clearTimers();
       unlockScroll();
 
-      video.removeEventListener("loadeddata", onVideoReady);
-      video.removeEventListener("canplay", onVideoReady);
-      video.removeEventListener("error", onVideoError);
+      image?.removeEventListener("load", checkImage);
+      image?.removeEventListener("error", checkImage);
 
       media.removeEventListener("change", onMotionChange);
     };
   }, [setIntroStage]);
 
-  // WORD TRANSITION
+  /* =========================================
+  SCROLL-DRIVEN IMAGE SWITCH
+  ========================================= */
+
   useEffect(() => {
     if (!introFinished) return;
 
-    let current = window.scrollY >= SCROLL_TRIGGER;
-
-    setShowStudio(current);
-
-    function onScroll() {
-      const y = window.scrollY;
-
-      const next =
-        y >= SCROLL_TRIGGER ? true : y <= SCROLL_RESET ? false : current;
-
-      if (next === current) return;
-
-      current = next;
-      setShowStudio(next);
+    if (reducedMotion) {
+      setActiveImage(0);
+      return;
     }
 
-    window.addEventListener("scroll", onScroll, {
-      passive: true,
-    });
+    const lastIndex = HERO_IMAGES.length - 1;
+    let current = Math.min(
+      lastIndex,
+      Math.max(
+        0,
+        1 +
+          Math.floor(
+            (Math.max(0, window.scrollY) - IMAGE_SCROLL_START) /
+              IMAGE_SCROLL_STEP,
+          ),
+      ),
+    );
 
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [introFinished]);
+    setActiveImage(current);
 
-  // PAUSE VIDEO WHEN OUTSIDE VIEWPORT
-  useEffect(() => {
-    const video = videoRef.current;
+    function onScroll() {
+      const y = Math.max(0, window.scrollY);
+      let next = current;
 
-    if (!introFinished || !video) return;
-    if (!("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (video.paused) {
-          video.play().catch(() => {});
-        }
-      } else {
-        video.pause();
+      while (
+        next < lastIndex &&
+        y >= IMAGE_SCROLL_START + next * IMAGE_SCROLL_STEP
+      ) {
+        next += 1;
       }
-    });
 
-    observer.observe(video);
+      while (
+        next > 0 &&
+        y <=
+          IMAGE_SCROLL_START +
+            (next - 1) * IMAGE_SCROLL_STEP -
+            IMAGE_SCROLL_HYSTERESIS
+      ) {
+        next -= 1;
+      }
 
-    return () => observer.disconnect();
-  }, [introFinished]);
+      if (next === current) return;
+      current = next;
+      setActiveImage(next);
+    }
 
-  // SHARED TRANSITION
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [introFinished, reducedMotion]);
+
   function transition(delay = 0, duration = 1.4) {
     return {
       duration: reducedMotion ? 0 : duration,
@@ -269,16 +280,20 @@ export default function CaleroHero() {
 
   return (
     <section
+      ref={sectionRef}
       id="calero-hero"
       className="
         relative isolate flex min-h-svh w-full
-        flex-col justify-end overflow-hidden
-        bg-[#fbfbf9] px-5 pb-5 pt-32 text-[#161310]
-        md:h-svh md:min-h-[680px]
-        md:px-8 md:pb-8 md:pt-28
+        flex-col overflow-hidden
+        bg-[#fbfbf9] px-[4%] pb-[4svh] pt-28
+        text-[#161310]
+        lg:min-h-[max(600px,100svh)]
+        lg:px-7 lg:pb-[clamp(24px,4.5svh,56px)]
+        lg:pt-[clamp(110px,14svh,155px)]
       "
     >
       {/* PRELOADER */}
+
       {!introFinished && !skipPreloader && !reducedMotion && (
         <>
           <div
@@ -338,7 +353,6 @@ export default function CaleroHero() {
             </div>
           </div>
 
-          {/* BACKGROUND REVEAL */}
           <motion.div
             aria-hidden="true"
             initial={false}
@@ -357,195 +371,190 @@ export default function CaleroHero() {
         </>
       )}
 
-      {/* DESCRIPTION */}
-      <div
-        className="
-          relative z-20 mb-14 w-full overflow-hidden
-          md:absolute md:left-[2%] md:top-[25%]
-          md:mb-0 md:w-[50%] md:max-w-[660px]
-        "
-      >
+      {/* RESPONSIVE TYPOGRAPHIC COMPOSITION */}
+      <div className="relative z-20 flex w-full min-w-0 flex-1 flex-col lg:mt-auto lg:block lg:flex-none">
+        {/* EDITORIAL NOTE — INTRO ONLY */}
         <motion.p
           initial={false}
           animate={{
-            y: introStarted ? "0%" : "110%",
             opacity: introStarted ? 1 : 0,
+            y: introStarted || reducedMotion ? 0 : 10,
           }}
-          transition={transition(timings.description)}
+          transition={transition(timings.description + 0.3, 0.9)}
           className="
-            pb-[0.2em]
-            text-[clamp(26px,6.5vw,38px)]
-            font-medium leading-[1.15] tracking-[-0.025em]
-            md:text-[clamp(26px,2.2vw,42px)]
+            order-first mb-auto w-[80%] min-w-0 self-start pb-8
+            text-left font-sans font-semibold
+            text-[clamp(14px,4.25vw,20px)]
+            leading-[1.18] tracking-[-0.025em]
+            lg:absolute lg:bottom-0 lg:right-0 lg:mb-0 lg:w-[30%] lg:pb-0
+            lg:text-[clamp(14px,1.5vw,28px)]
           "
         >
-          An exploration of light, atmosphere and the objects that shape our
-          everyday spaces.
+          <span className="block">An exploration of light, atmosphere</span>
+          <span className="block">and the objects that shape our</span>
+          <span className="block">everyday spaces.</span>
         </motion.p>
-      </div>
 
-      {/* LOWER CONTENT */}
-      <div
-        className="
-          relative z-20 grid w-full grid-cols-1
-          items-end gap-5
-          md:grid-cols-[28%_minmax(0,1fr)] md:gap-6
-        "
-      >
-        {/* VIDEO & COLLECTION */}
-        <div
+        {/* HEADLINE */}
+        <h1
+          aria-label="Objects of light and living"
           className="
-            relative flex w-[65%] flex-col gap-3
-            md:w-full
+            m-0 order-last mt-[5vw] flex flex-col gap-0
+            font-display font-bold sm:font-extrabold
+            text-[clamp(38px,16.7vw,110px)]
+            leading-[0.82] tracking-normal
+            lg:order-none lg:mt-0 lg:gap-0 lg:leading-[0.87]
+            lg:text-[clamp(47px,min(7.56vw,13.5svh),144px)]
           "
         >
-          <motion.div
-            initial={false}
-            animate={{
-              y: introStarted ? 0 : 15,
-              opacity: introStarted ? 1 : 0,
-            }}
-            transition={transition(timings.collection)}
-            className="flex justify-end"
-          >
-            <Link
-              href="/shop"
-              tabIndex={introFinished ? 0 : -1}
-              style={{
-                pointerEvents: introFinished ? "auto" : "none",
-              }}
-              className="
-                group inline-flex items-center gap-3
-                text-[16px] font-normal leading-none
-                tracking-[-0.02em] md:text-[18px]
-              "
-            >
-              Collection
-              <svg
-                aria-hidden="true"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="
-                  transition-transform duration-500
-                  ease-[cubic-bezier(0.16,1,0.3,1)]
-                  group-hover:translate-x-1
-                "
-              >
-                <path
-                  d="M4 12H20M14 6L20 12L14 18"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
-          </motion.div>
-
-          {/* VIDEO */}
-          <div className="relative aspect-[1.4] w-full overflow-hidden">
-            <motion.div
+          <span className="block overflow-hidden lg:pl-[8.5%]">
+            <motion.span
               initial={false}
-              animate={{
-                y: introStarted ? "0%" : "101%",
-              }}
-              transition={transition(timings.video, 1.65)}
-              className="
-                absolute inset-0 overflow-hidden bg-[#e5e2dc]
-              "
+              animate={{ y: introStarted ? "0%" : "115%" }}
+              transition={transition(timings.description, 1.35)}
+              className="block whitespace-nowrap py-[0.045em]"
             >
-              <video
-                ref={videoRef}
-                src="/hero-bg-2.mp4"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden="true"
-                className={`
-                  absolute inset-0 h-full w-full object-cover
-                  transition-opacity duration-[800ms]
-                  ease-[cubic-bezier(0.16,1,0.3,1)]
-                  motion-reduce:transition-none
-                  ${videoReady ? "opacity-100" : "opacity-0"}
-                `}
-              />
-            </motion.div>
-          </div>
-        </div>
+              OBJECTS
+            </motion.span>
+          </span>
 
-        {/* ANIMATED TITLE */}
+          <span className="flex items-start lg:pl-[16.7%]">
+            <span className="block shrink-0 overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={{ y: introStarted ? "0%" : "115%" }}
+                transition={transition(timings.description + 0.12, 1.35)}
+                className="block whitespace-nowrap py-[0.045em]"
+              >
+                OF LIGHT
+              </motion.span>
+            </span>
+          </span>
+
+          {/* DESKTOP — AND LIVING ON ONE LINE */}
+          <span className="hidden overflow-hidden lg:block">
+            <motion.span
+              initial={false}
+              animate={{ y: introStarted ? "0%" : "115%" }}
+              transition={transition(timings.description + 0.24, 1.35)}
+              className="block whitespace-nowrap py-[0.045em]"
+            >
+              AND LIVING
+            </motion.span>
+          </span>
+
+          {/* MOBILE — AND / LIVING ON SEPARATE LINES */}
+          {["AND", "LIVING"].map((line, index) => (
+            <span key={line} className="block overflow-hidden lg:hidden">
+              <motion.span
+                initial={false}
+                animate={{ y: introStarted ? "0%" : "115%" }}
+                transition={transition(
+                  timings.description + 0.24 + index * 0.12,
+                  1.35,
+                )}
+                className="block whitespace-nowrap py-[0.045em]"
+              >
+                {line}
+              </motion.span>
+            </span>
+          ))}
+        </h1>
+
+        {/* IMAGES, COLLECTION LINK AND EDITORIAL NOTE */}
         <div
           className="
-            relative min-w-0 overflow-hidden text-left
+            flex w-full flex-col
+            lg:mt-[clamp(0px,0.25vw,5px)]
+            lg:flex-row lg:items-end lg:justify-between lg:gap-0
           "
-          style={{ containerType: "inline-size" }}
         >
-          <h1
-            aria-label="Calero Studio"
-            style={{ fontSize: "34cqw" }}
-            className="
-              m-0 grid grid-cols-1 whitespace-nowrap
-              pb-[0.035em] pt-[0.06em]
-              text-left font-bold leading-[0.8]
-              tracking-[-0.075em]
-            "
-          >
-            {["Calero", "Studio"].map((word) => {
-              const isCalero = word === "Calero";
+          <div className="flex w-full flex-col items-start gap-[5vw] lg:w-[54%] lg:flex-row lg:gap-4">
+            <div
+              className="
+                relative aspect-video w-[50%] shrink-0 overflow-hidden
+                lg:w-[48%]
+              "
+            >
+              <motion.div
+                initial={false}
+                animate={{ y: introStarted ? "0%" : "101%" }}
+                transition={transition(timings.image, 1.65)}
+                className="absolute inset-0 overflow-hidden bg-[#e5e2dc]"
+              >
+                {HERO_IMAGES.map((image, index) => (
+                  <motion.div
+                    key={image.src}
+                    initial={false}
+                    animate={{ opacity: index <= activeImage ? 1 : 0 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.65,
+                      ease: [0.4, 0, 0.2, 1],
+                    }}
+                    aria-hidden="true"
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ zIndex: index }}
+                  >
+                    <Image
+                      ref={index === 0 ? imageRef : undefined}
+                      src={image.src}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 26vw, 46vw"
+                      loading="eager"
+                      unoptimized
+                      draggable={false}
+                      className="select-none object-cover object-center"
+                    />
+                  </motion.div>
+                ))}
+              </motion.div>
+            </div>
 
-              const visible =
-                introStarted && (isCalero ? !showStudio : showStudio);
-
-              const hiddenY =
-                isCalero && introStarted && showStudio ? "-125%" : "125%";
-
-              return (
-                <span
-                  key={word}
-                  aria-hidden="true"
+            <div className="order-first min-w-0 overflow-hidden lg:order-none">
+              <motion.div
+                initial={false}
+                animate={{
+                  y: introStarted ? "0%" : "110%",
+                  opacity: introStarted ? 1 : 0,
+                }}
+                transition={transition(timings.collection, 1.2)}
+              >
+                <Link
+                  href="/shop"
+                  tabIndex={introFinished ? 0 : -1}
+                  style={{ pointerEvents: introFinished ? "auto" : "none" }}
                   className="
-                    pointer-events-none col-start-1
-                    row-start-1 block
+                    group inline-flex flex-col items-start
+                    font-sans text-[clamp(14px,3.9vw,20px)] font-bold
+                    leading-[1.05] tracking-[-0.025em]
+                    lg:leading-[1.15] lg:text-[clamp(15px,1.35vw,24px)] lg:uppercase
                   "
                 >
-                  {word.split("").map((letter, index) => (
-                    <motion.span
-                      key={index}
-                      initial={false}
-                      animate={{
-                        y: visible ? "0%" : hiddenY,
-                      }}
-                      transition={{
-                        duration: reducedMotion
-                          ? 0
-                          : introFinished
-                            ? 1.25
-                            : 1.4,
-
-                        delay:
-                          reducedMotion || !introStarted
-                            ? 0
-                            : introFinished
-                              ? index * 0.055
-                              : isCalero
-                                ? timings.letter + index * 0.075
-                                : 0,
-
-                        ease: introFinished ? wordEase : ease,
-                      }}
-                      className="inline-block"
+                  <span>Collection</span>
+                  <span className="inline-flex items-center gap-2">
+                    2026
+                    <svg
+                      aria-hidden="true"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      className="shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
                     >
-                      {letter}
-                    </motion.span>
-                  ))}
-                </span>
-              );
-            })}
-          </h1>
+                      <path
+                        d="M4 12H20M14 6L20 12L14 18"
+                        stroke="currentColor"
+                        strokeWidth="1.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </Link>
+              </motion.div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
