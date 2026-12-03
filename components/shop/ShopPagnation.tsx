@@ -68,10 +68,10 @@ function PaginationButton({ direction, href }: PaginationButtonProps) {
     gap-2
     whitespace-nowrap
     text-[16px]
-    font-normal
+    font-medium
     leading-none
     tracking-[-0.025em]
-    md:text-[18px]
+    md:text-[20px]
   `;
 
   if (!href) {
@@ -187,7 +187,7 @@ export default function ShopPagination({
                 justify-center
                 py-2
                 text-[16px]
-                font-normal
+                font-medium
                 leading-none
                 tracking-[-0.025em]
                 tabular-nums
