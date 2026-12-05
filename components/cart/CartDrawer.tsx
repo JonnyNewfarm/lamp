@@ -259,7 +259,8 @@ export default function CartDrawer() {
                     className="
                       mt-5
                       max-w-[500px]
-                      text-[18px]
+                      text-[27px]
+                      md:text-[30px]
                       font-normal
                       leading-[1.6]
                       text-[#eeeeec]/80

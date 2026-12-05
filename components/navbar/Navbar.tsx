@@ -4,14 +4,23 @@ import {
   AnimatePresence,
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useScroll,
 } from "framer-motion";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import CartButton from "../cart/CartButton";
-import NavigationLink from "../NavigationLink";
 import { useHeroIntro } from "../HeroIntroContext";
 
 const NAVIGATION_EASE = [0.76, 0, 0.24, 1] as const;
@@ -22,11 +31,28 @@ const ITEM_DURATION = 0.95;
 const ITEM_STAGGER = 0.09;
 const ITEM_RISE = 14;
 
+const desktopLinks = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+];
+
 const mobileLinks = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
   { href: "/contact", label: "Contact" },
 ];
+
+function isActiveRoute(pathname: string, href: string) {
+  if (href === "/") {
+    return pathname === "/";
+  }
+
+  return (
+    pathname === href ||
+    pathname.startsWith(`${href}/`) ||
+    (href === "/shop" && pathname.startsWith("/products/"))
+  );
+}
 
 function FadeItem({
   index,
@@ -50,7 +76,7 @@ function FadeItem({
         y: visible ? 0 : ITEM_RISE,
       }}
       transition={{
-        duration: ITEM_DURATION,
+        duration: visible ? ITEM_DURATION : 0,
         delay: visible ? index * ITEM_STAGGER : 0,
         ease: EASE,
       }}
@@ -61,25 +87,144 @@ function FadeItem({
   );
 }
 
+function DesktopNavLink({
+  href,
+  label,
+  pathname,
+}: {
+  href: string;
+  label: string;
+  pathname: string;
+}) {
+  const isActive = isActiveRoute(pathname, href);
+
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? "page" : undefined}
+      className="
+        group relative
+        inline-flex items-center
+        whitespace-nowrap
+        leading-none
+      "
+    >
+      <span>{label}</span>
+
+      <span
+        aria-hidden="true"
+        className={`
+          pointer-events-none
+          absolute inset-x-0
+          -bottom-[3px]
+          h-px bg-current
+          origin-left
+          transition-transform
+          duration-300
+          ease-[cubic-bezier(0.16,1,0.3,1)]
+          ${
+            isActive
+              ? "scale-x-100"
+              : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+          }
+        `}
+      />
+    </Link>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   const { stage } = useHeroIntro();
   const { scrollY } = useScroll();
+  const reducedMotion = useReducedMotion() ?? false;
+
+  const headerRef = useRef<HTMLElement>(null);
+  const previousScrollY = useRef(0);
 
   const [isNavigationVisible, setIsNavigationVisible] = useState(true);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const previousScrollY = useRef(0);
+  const [isOverHero, setIsOverHero] = useState(pathname === "/");
 
-  const introReady =
-    pathname !== "/" || stage === "navigation" || stage === "complete";
+  // Only play the navbar intro once per mounted layout.
+  // Returning home must not hide an already revealed navbar.
+  const canRevealNavbar =
+    pathname !== "/" ||
+    reducedMotion ||
+    stage === "navigation" ||
+    stage === "complete";
 
-  const showNavbar = isNavigationVisible || isMenuOpen;
+  const [hasRevealedNavbar, setHasRevealedNavbar] = useState(canRevealNavbar);
 
-  // NAVBAR VISIBILITY
+  useLayoutEffect(() => {
+    if (canRevealNavbar) setHasRevealedNavbar(true);
+  }, [canRevealNavbar]);
+
+  const introReady = hasRevealedNavbar || canRevealNavbar;
+  const heroIsPlaying = pathname === "/" && stage !== "complete";
+
+  const showNavbar = isNavigationVisible || isMenuOpen || heroIsPlaying;
+
+  /* =========================================
+  NAVBAR COLOR
+  ========================================= */
+
+  const updateNavbarColor = useCallback(() => {
+    if (pathname !== "/") {
+      setIsOverHero(false);
+      return;
+    }
+
+    const hero = document.getElementById("calero-hero");
+
+    if (!hero) {
+      setIsOverHero(true);
+      return;
+    }
+
+    const heroBottom = hero.getBoundingClientRect().bottom;
+
+    const headerHeight = headerRef.current?.offsetHeight ?? 80;
+
+    setIsOverHero(heroBottom > headerHeight / 2);
+  }, [pathname]);
+
+  useLayoutEffect(() => {
+    updateNavbarColor();
+
+    window.addEventListener("resize", updateNavbarColor);
+
+    const hero = document.getElementById("calero-hero");
+
+    const observer =
+      hero && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateNavbarColor)
+        : null;
+
+    if (hero) {
+      observer?.observe(hero);
+    }
+
+    return () => {
+      window.removeEventListener("resize", updateNavbarColor);
+
+      observer?.disconnect();
+    };
+  }, [updateNavbarColor]);
+
+  /* =========================================
+  NAVBAR VISIBILITY
+  ========================================= */
+
   useMotionValueEvent(scrollY, "change", (currentScrollY) => {
-    if (isMenuOpen) return;
+    updateNavbarColor();
+
+    if (isMenuOpen || !introReady || heroIsPlaying) {
+      previousScrollY.current = currentScrollY;
+      return;
+    }
 
     const previous = previousScrollY.current;
     const difference = currentScrollY - previous;
@@ -96,14 +241,30 @@ export default function Navbar() {
     previousScrollY.current = currentScrollY;
   });
 
-  // ROUTE CHANGES
-  useEffect(() => {
+  /* =========================================
+  ROUTE CHANGES
+  ========================================= */
+
+  useLayoutEffect(() => {
     setIsMenuOpen(false);
     setIsNavigationVisible(true);
-    previousScrollY.current = window.scrollY;
-  }, [pathname]);
 
-  // MOBILE SCROLL LOCK
+    previousScrollY.current = window.scrollY;
+
+    updateNavbarColor();
+  }, [pathname, updateNavbarColor]);
+
+  useLayoutEffect(() => {
+    if (!introReady) return;
+    previousScrollY.current = window.scrollY;
+    setIsNavigationVisible(true);
+    updateNavbarColor();
+  }, [introReady, heroIsPlaying, updateNavbarColor]);
+
+  /* =========================================
+  MOBILE SCROLL LOCK
+  ========================================= */
+
   useEffect(() => {
     if (!isMenuOpen) return;
 
@@ -116,11 +277,15 @@ export default function Navbar() {
     };
   }, [isMenuOpen]);
 
-  const navbarTextColor = isMenuOpen ? "text-[#eeeeec]" : "text-[#1a1817]";
+  const navbarTextColor =
+    isMenuOpen || (pathname === "/" && isOverHero)
+      ? "text-white"
+      : "text-[#1a1817]";
 
   return (
     <>
       <motion.header
+        ref={headerRef}
         initial={{
           opacity: 0,
           y: -12,
@@ -131,7 +296,7 @@ export default function Navbar() {
         }}
         transition={{
           opacity: {
-            duration: NAV_FADE_DURATION,
+            duration: introReady ? NAV_FADE_DURATION : 0,
             delay: introReady ? 0.05 : 0,
             ease: EASE,
           },
@@ -141,167 +306,125 @@ export default function Navbar() {
           },
         }}
         style={{
-          pointerEvents: introReady ? "auto" : "none",
+          pointerEvents: introReady && showNavbar ? "auto" : "none",
+          visibility: introReady ? "visible" : "hidden",
         }}
         className={`
-          fixed
-          left-0
-          top-0
-          z-[70]
+          fixed left-0 top-0 z-[70]
           w-full
-          px-4
-          py-4
-          transition-colors
-          duration-300
-          md:px-8
-          md:py-6
+          px-4 py-5
+          font-sans
+          transition-colors duration-300
+          md:pl-[1.5vw]
+          md:pr-[2vw]
+          md:py-[2vw]
           ${navbarTextColor}
         `}
       >
         <nav
+          aria-label="Main navigation"
           className="
-            flex
-            w-full
+            flex w-full
             items-start
             justify-between
-            md:gap-x-4
           "
         >
-          {/* 01 — BRAND */}
-          <FadeItem
-            index={0}
-            visible={introReady}
-            className="
-              relative
-              z-10
-              min-w-0
-              md:shrink-0
-            "
-          >
+          {/* LOGO */}
+
+          <FadeItem index={0} visible={introReady} className="shrink-0">
             <Link
               href="/"
               aria-label="Calero home"
               className="
                 inline-flex
-                items-center
+                items-start
                 whitespace-nowrap
-                text-xl
+                font-display
                 font-bold
-                leading-[1.2]
-                md:text-[20px]
+                uppercase
+                leading-none
+                tracking-normal
+                text-[26px]
+md:text-[clamp(30px,min(3.7vw,5.92svh),64px)]                text-inherit!
               "
+              style={{ color: "inherit" }}
             >
-              Calero Studio
+              <span>CALERO</span>
+
+              <span
+                aria-hidden="true"
+                className="
+                  ml-[0.12em]
+                  font-sans
+                  font-medium
+                  text-[0.44em]
+                  leading-none
+                  tracking-normal
+                "
+              >
+                TM
+              </span>
             </Link>
           </FadeItem>
 
-          {/* 02 — TAGLINE */}
-          <FadeItem
-            index={1}
-            visible={introReady}
-            className="
-              hidden
-              shrink-0
-              whitespace-nowrap
-              text-[20px]
-              font-medium
-              leading-[1.2]
-              md:block
-            "
-          >
-            <div className="flex flex-col font-bold items-start gap-y-0.5">
-              <span>Calm by Design</span>
-              <span>Made for quieter spaces</span>
-            </div>
-          </FadeItem>
+          {/* DESKTOP NAVIGATION */}
 
-          {/* 03 — SECOND TAGLINE */}
-          <FadeItem
-            index={2}
-            visible={introReady}
-            className="
-              hidden
-              shrink-0
-              whitespace-nowrap
-              text-[20px]
-              font-bold
-              leading-[1.2]
-              md:block
-            "
-          >
-            <div className="flex flex-col items-start gap-y-0.5">
-              <span>Light for living</span>
-            </div>
-          </FadeItem>
-
-          {/* 04 — VERTICAL NAVIGATION */}
           <div
             className="
               hidden
-              shrink-0
-              flex-col
-              items-start
-              gap-y-0.5
-              whitespace-nowrap
-              text-[20px]
-              font-bold
-              leading-[1.2]
-              tracking-[-0.02em]
+              items-center
+              gap-[1.8vw]
+              pt-[0.15em]
+              font-sans
+              font-medium
+              leading-none
+              tracking-normal
+              text-[clamp(16px,min(1.7vw,2.7svh),26px)]
               md:flex
-              [&_a]:!text-[20px]
-              [&_span]:!text-[20px]
+              [&_a]:text-inherit!
+              [&_button]:text-inherit!
+              [&_span]:text-inherit!
+              [&_button]:text-[length:inherit]!
+              [&_span]:text-[length:inherit]!
+              [&_button]:font-medium!
+              [&_span]:font-medium!
+              [&_button]:normal-case!
             "
           >
-            <FadeItem index={3} visible={introReady}>
-              <NavigationLink href="/">Home</NavigationLink>
-            </FadeItem>
+            {desktopLinks.map((link, index) => (
+              <FadeItem
+                key={link.href}
+                index={index + 1}
+                visible={introReady}
+                className="shrink-0"
+              >
+                <DesktopNavLink
+                  href={link.href}
+                  label={link.label}
+                  pathname={pathname}
+                />
+              </FadeItem>
+            ))}
 
-            <FadeItem index={4} visible={introReady}>
-              <NavigationLink href="/shop">Shop</NavigationLink>
-            </FadeItem>
-
-            <FadeItem index={5} visible={introReady}>
-              <NavigationLink href="/contact">Contact</NavigationLink>
+            <FadeItem index={3} visible={introReady} className="shrink-0">
+              <CartButton />
             </FadeItem>
           </div>
 
-          {/* 05 — CART */}
-          <FadeItem
-            index={6}
-            visible={introReady}
-            className="
-              hidden
-              shrink-0
-              whitespace-nowrap
-              text-[20px]
-              font-bold
-              leading-[1.2]
-              tracking-[-0.02em]
-              md:block
-              [&_a]:!text-[20px]
-              [&_button]:!text-[20px]
-              [&_span]:!text-[20px]
-            "
-          >
-            <CartButton />
-          </FadeItem>
-
           {/* MOBILE CONTROLS */}
+
           <FadeItem
             index={1}
             visible={introReady}
             className="
-              relative
-              z-10
-              flex
-              items-center
-              gap-5
-              text-base
-              font-medium
-              uppercase
-              leading-none
-              tracking-[-0.01em]
+              relative z-10
+              flex items-center gap-5
+              font-sans font-medium
+              text-base leading-none
+              tracking-normal
               md:hidden
+              [&_button]:text-inherit!
+              [&_span]:text-inherit!
             "
           >
             <button
@@ -310,10 +433,8 @@ export default function Navbar() {
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
               className="
-                relative
-                flex
-                h-8
-                min-w-[3.5rem]
+                relative flex h-8
+                min-w-[3rem]
                 cursor-pointer
                 items-center
                 justify-start
@@ -343,10 +464,8 @@ export default function Navbar() {
                     ease: EASE,
                   }}
                   className="
-                    block
-                    origin-center
-                    text-base
-                    font-medium
+                    block origin-center
+                    text-base font-medium
                     leading-none
                     [backface-visibility:hidden]
                   "
@@ -361,7 +480,10 @@ export default function Navbar() {
         </nav>
       </motion.header>
 
-      {/* MOBILE FULLSCREEN MENU */}
+      {/* =========================================
+      MOBILE FULLSCREEN MENU
+      ========================================= */}
+
       <AnimatePresence>
         {isMenuOpen && (
           <motion.div
@@ -379,9 +501,7 @@ export default function Navbar() {
               ease: NAVIGATION_EASE,
             }}
             className="
-              fixed
-              inset-0
-              z-[60]
+              fixed inset-0 z-[60]
               bg-[#1a1817]
               text-[#eeeeec]
               md:hidden
@@ -391,23 +511,12 @@ export default function Navbar() {
               <nav
                 aria-label="Mobile navigation"
                 className="
-                  absolute
-                  left-4
-                  right-4
-                  top-1/2
-                  -translate-y-1/2
+                  absolute left-4 right-4
+                  top-1/2 -translate-y-1/2
                 "
               >
-                <h2 className="mb-4">Navigation:</h2>
-
                 {mobileLinks.map((link, index) => {
-                  const isActive =
-                    link.href === "/"
-                      ? pathname === "/"
-                      : pathname === link.href ||
-                        pathname.startsWith(`${link.href}/`) ||
-                        (link.href === "/shop" &&
-                          pathname.startsWith("/products/"));
+                  const isActive = isActiveRoute(pathname, link.href);
 
                   return (
                     <motion.div
@@ -436,12 +545,10 @@ export default function Navbar() {
                         aria-current={isActive ? "page" : undefined}
                         onClick={() => setIsMenuOpen(false)}
                         className={`
-                          flex
-                          items-center
+                          flex items-center
                           justify-between
                           text-[11vw]
-                          font-medium
-                          uppercase
+                          font-medium uppercase
                           leading-[0.9]
                           tracking-[0.01em]
                           text-[#eeeeec]
@@ -456,8 +563,7 @@ export default function Navbar() {
 
                         <span
                           className="
-                            text-sm
-                            font-semibold
+                            text-sm font-semibold
                             tracking-normal
                           "
                         >

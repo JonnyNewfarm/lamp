@@ -42,7 +42,7 @@ function Arrow() {
       <path
         d="M4 12H20M14 6L20 12L14 18"
         stroke="currentColor"
-        strokeWidth="1.3"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -156,41 +156,35 @@ export default function NewProductsGallery({
         w-full
         overflow-hidden
         bg-[#fbfbf9]
+        pt-10
         pb-20
-        pt-24
         text-[#1a1817]
+        md:pt-[5vw]
         md:pb-28
-        md:pt-32
         lg:pb-36
-        lg:pt-40
       "
     >
       {/* HEADING + VIEW ALL */}
 
       <div
         className="
-          mb-5
+          mb-3
           flex
           items-center
           justify-between
           gap-4
-          px-5
-          md:mb-7
-          lg:px-7
+          px-4
+          font-sans
+          font-medium
+          text-[16px]
+          leading-none
+          tracking-normal
+          md:mb-4
+          md:px-[1.5vw]
+          md:text-[clamp(18px,1.65vw,26px)]
         "
       >
-        <h2
-          className="
-            font-sans
-            text-[15px]
-            font-medium
-            leading-[1.3]
-            tracking-[-0.025em]
-            md:text-[21px]
-          "
-        >
-          Added lately
-        </h2>
+        <h2 className="font-medium">Added lately</h2>
 
         <Link
           href="/shop"
@@ -199,19 +193,12 @@ export default function NewProductsGallery({
             inline-flex
             shrink-0
             items-center
-            gap-2
+            gap-1.5
             whitespace-nowrap
-            font-sans
-            text-[14px]
-            font-bold
-            uppercase
-            leading-[1.3]
-            tracking-[-0.025em]
-            md:gap-3
-            md:text-[18px]
+            font-medium
           "
         >
-          View all products
+          View all
           <Arrow />
         </Link>
       </div>
@@ -230,16 +217,16 @@ export default function NewProductsGallery({
           overscroll-x-contain
           snap-x
           snap-proximity
-          scroll-pl-5
-          px-5
+          scroll-pl-4
+          px-4
           pb-3
           [scrollbar-width:none]
           [&::-webkit-scrollbar]:hidden
           sm:auto-cols-[32%]
           md:gap-3
+          md:px-[1.5vw]
+          md:scroll-pl-[1.5vw]
           lg:auto-cols-[24%]
-          lg:scroll-pl-7
-          lg:px-7
         "
       >
         {visibleProducts.map((product) => (

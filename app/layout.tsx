@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter_Tight } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -8,40 +9,9 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { HeroIntroProvider } from "@/components/HeroIntroContext";
 
-const eudoxus = localFont({
-  src: [
-    {
-      path: "../public/fonts/EudoxusSans-ExtraLight.woff2",
-      weight: "200",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/EudoxusSans-Light.woff2",
-      weight: "300",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/EudoxusSans-Regular.woff2",
-      weight: "400",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/EudoxusSans-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/EudoxusSans-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/EudoxusSans-ExtraBold.woff2",
-      weight: "800",
-      style: "normal",
-    },
-  ],
-  variable: "--font-eudoxus",
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
@@ -89,8 +59,8 @@ export default function RootLayout({
     <html lang="en">
       <body
         className={`
-          ${eudoxus.className}
-          ${eudoxus.variable}
+          ${interTight.className}
+          ${interTight.variable}
           ${nohemi.variable}
         `}
       >

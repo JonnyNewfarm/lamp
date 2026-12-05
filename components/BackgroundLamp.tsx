@@ -9,7 +9,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 
-import lampImage from "../public/bg-lamp.jpg";
+import lampImage from "../public/fullscreen-lamp.jpg";
 
 export default function BackgroundLamp() {
   const sectionRef = useRef<HTMLElement>(null);

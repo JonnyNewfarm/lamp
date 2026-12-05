@@ -4,7 +4,7 @@
 /* THEME */
 
 @theme inline {
-  --font-sans: var(--font-eudoxus);
+  --font-sans: var(--font-inter-tight);
   --font-display: var(--font-nohemi);
 }
 

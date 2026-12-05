@@ -52,15 +52,16 @@ export default function ProductDetailsClient({
       className="
         min-h-screen
         bg-[#fbfbf9]
-        px-6
+        px-4
         pb-24
         pt-28
         text-[#1a1817]
-        md:px-12
+        md:px-[1.5vw]
         md:pt-36
       "
     >
       {/* BACK TO SHOP */}
+
       <div className="mb-8 md:mb-10">
         <Link
           href="/shop"
@@ -105,6 +106,7 @@ export default function ProductDetailsClient({
       </div>
 
       {/* PRODUCT DETAILS */}
+
       <div
         className="
           grid

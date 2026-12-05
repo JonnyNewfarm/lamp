@@ -1,8 +1,12 @@
 import BackgroundLamp from "@/components/BackgroundLamp";
+import BrandEditorial from "@/components/BrandEditorial";
+import CollectionIntro from "@/components/CollectionIntro";
 import EditorialTextAssembleSection from "@/components/EditorialIntroSection";
 import NewProducts from "@/components/FeaturedCollection";
 import CaleroHero from "@/components/LandingPageClient";
 import LightingByMood from "@/components/LightingByMood";
+import LightingCategories from "@/components/LightingCategories";
+import LightingEditorial from "@/components/LightingEditorial";
 import ScrollSection from "@/components/SmoothScroll";
 import type { Metadata } from "next";
 
@@ -56,10 +60,11 @@ const page = () => {
     <>
       <ScrollSection>
         <CaleroHero />
-        <EditorialTextAssembleSection />
-        <BackgroundLamp />
+        <CollectionIntro />
         <NewProducts />
-        <LightingByMood />
+        <LightingCategories />
+        <BackgroundLamp />
+        <BrandEditorial />
       </ScrollSection>
     </>
   );

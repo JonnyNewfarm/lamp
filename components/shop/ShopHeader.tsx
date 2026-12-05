@@ -26,7 +26,7 @@ export default function ShopHeader({
       : `Showing ${showingFrom}–${showingTo} of ${totalProducts} ${productLabel}`;
 
   return (
-    <div className="mb-8">
+    <div className="mb-4">
       <div
         className="
           flex
@@ -63,10 +63,10 @@ export default function ShopHeader({
               uppercase
               leading-[1.15]
               tracking-[-0.01em]
-              md:text-[clamp(36px,3vw,52px)]
+              md:text-[clamp(36px,4vw,52px)]
             "
           >
-            Explore lights
+            EXPLORE LIGHTING{" "}
           </motion.h1>
         </div>
 

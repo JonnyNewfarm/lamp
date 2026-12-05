@@ -34,10 +34,10 @@ export default function ShopEmptyState() {
           max-w-[420px]
           text-[15px]
           font-normal
-          leading-[1.4]
+          leading-[1.1]
           tracking-[-0.025em]
-          text-[#1a1817]/60
-          md:text-[18px]
+          text-[#1a1817]/90
+          text-[clamp(28px,2vw,56px)]
         "
       />
 

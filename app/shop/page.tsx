@@ -73,6 +73,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams;
 
   // FETCH SHOP DATA AND PRODUCTS IN PARALLEL
+
   const [shopData, products] = await Promise.all([
     getShopPageData(params),
     getShopProducts(params),
@@ -90,6 +91,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   } = shopData;
 
   // RESET PRODUCT ANIMATION ON FILTER / PAGE CHANGE
+
   const productKey = [
     params.page ?? "1",
     params.category ?? "all",
@@ -103,18 +105,16 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       className="
         min-h-screen
         bg-[#fbfbf9]
-        px-6
+        px-4
         pb-24
         pt-20
         text-[#1a1817]
-        md:px-12
+        md:px-[1.5vw]
         md:pt-20
       "
     >
       <ScrollSection>
-        <ShopHero />
-
-        <div className="grid gap-12 md:grid-cols-[260px_1fr]">
+        <div className="grid gap-12 pt-30 md:grid-cols-[260px_1fr]">
           <ShopSidebar
             categories={categories}
             colors={colors}
@@ -143,6 +143,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             </div>
 
             {/* PRODUCT GRID */}
+
             <ShopProductGrid key={productKey} products={products} />
 
             <ShopPagination

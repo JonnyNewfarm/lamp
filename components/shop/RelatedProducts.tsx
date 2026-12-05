@@ -34,16 +34,17 @@ export default function RelatedProducts({
     <section
       className="
         bg-[#fbfbf9]
-        px-6
+        px-4
         pb-24
         pt-10
         text-[#1a1817]
-        md:px-12
+        md:px-[1.5vw]
         md:pb-32
       "
     >
       <div className="border-t border-[#1a1817]/15 pt-10">
         {/* TITLE */}
+
         <h2
           className="
             mb-10
@@ -58,6 +59,7 @@ export default function RelatedProducts({
         </h2>
 
         {/* RELATED PRODUCTS */}
+
         <div className="no-scrollbar overflow-x-auto">
           <div className="flex w-max gap-5 pb-4">
             {products.map((product, index) => (
