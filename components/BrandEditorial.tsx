@@ -37,8 +37,7 @@ export default function BrandEditorial() {
           indent-[20%]
           md:w-[96%]
           md:text-[3.8vw]
-          md:indent-[29%]
-        "
+md:indent-[calc(23.958333%_+_1.5625vw)]        "
       />
 
       {/* IMAGE + EDITORIAL TEXT */}

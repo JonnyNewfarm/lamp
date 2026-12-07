@@ -315,9 +315,8 @@ export default function Navbar() {
           px-4 py-5
           font-sans
           transition-colors duration-300
-          md:pl-[1.5vw]
-          md:pr-[2vw]
-          md:py-[2vw]
+          md:px-5
+          md:py-5
           ${navbarTextColor}
         `}
       >
@@ -327,11 +326,16 @@ export default function Navbar() {
             flex w-full
             items-start
             justify-between
+            md:grid md:grid-cols-12 md:gap-x-5
           "
         >
           {/* LOGO */}
 
-          <FadeItem index={0} visible={introReady} className="shrink-0">
+          <FadeItem
+            index={0}
+            visible={introReady}
+            className="shrink-0 md:col-start-1 md:col-span-4"
+          >
             <Link
               href="/"
               aria-label="Calero home"
@@ -340,12 +344,13 @@ export default function Navbar() {
                 items-start
                 whitespace-nowrap
                 font-display
-                font-bold
+                font-medium
                 uppercase
                 leading-none
                 tracking-normal
                 text-[26px]
-md:text-[clamp(30px,min(3.7vw,5.92svh),64px)]                text-inherit!
+                md:text-[clamp(30px,min(3.7vw,5svh),64px)]
+                text-inherit!
               "
               style={{ color: "inherit" }}
             >
@@ -367,20 +372,40 @@ md:text-[clamp(30px,min(3.7vw,5.92svh),64px)]                text-inherit!
             </Link>
           </FadeItem>
 
-          {/* DESKTOP NAVIGATION */}
+          {/* BRAND TEXT — COLUMN 5 */}
+
+          <FadeItem
+            index={1}
+            visible={introReady}
+            className="
+              hidden md:block md:col-start-5 md:col-span-5
+              font-sans font-medium
+              text-[clamp(16px,min(1.7vw,2.7svh),26px)]
+              leading-[1.1] tracking-normal
+            "
+          >
+            <p>
+              For spaces that
+              <br />
+              feel like home.
+            </p>
+          </FadeItem>
+
+          {/* DESKTOP NAVIGATION — COLUMNS 10–12 */}
 
           <div
             className="
               hidden
-              items-center
-              gap-[1.8vw]
-              pt-[0.15em]
-              font-sans
+              items-start
+              md:col-start-10 md:col-span-3
+md:grid-cols-3 md:gap-x-5              font-sans
               font-medium
               leading-none
               tracking-normal
               text-[clamp(16px,min(1.7vw,2.7svh),26px)]
               md:flex
+              justify-between
+              w-full
               [&_a]:text-inherit!
               [&_button]:text-inherit!
               [&_span]:text-inherit!
@@ -394,9 +419,9 @@ md:text-[clamp(30px,min(3.7vw,5.92svh),64px)]                text-inherit!
             {desktopLinks.map((link, index) => (
               <FadeItem
                 key={link.href}
-                index={index + 1}
+                index={index + 2}
                 visible={introReady}
-                className="shrink-0"
+                className="min-w-0"
               >
                 <DesktopNavLink
                   href={link.href}
@@ -406,7 +431,11 @@ md:text-[clamp(30px,min(3.7vw,5.92svh),64px)]                text-inherit!
               </FadeItem>
             ))}
 
-            <FadeItem index={3} visible={introReady} className="shrink-0">
+            <FadeItem
+              index={4}
+              visible={introReady}
+              className="justify-self-end whitespace-nowrap"
+            >
               <CartButton />
             </FadeItem>
           </div>
@@ -417,15 +446,15 @@ md:text-[clamp(30px,min(3.7vw,5.92svh),64px)]                text-inherit!
             index={1}
             visible={introReady}
             className="
-              relative z-10
-              flex items-center gap-5
-              font-sans font-medium
-              text-base leading-none
-              tracking-normal
-              md:hidden
-              [&_button]:text-inherit!
-              [&_span]:text-inherit!
-            "
+  relative -top-1.5 z-10
+  flex items-center gap-5
+  font-sans font-medium
+  text-base leading-none
+  tracking-normal
+  md:hidden
+  [&_button]:text-inherit!
+  [&_span]:text-inherit!
+"
           >
             <button
               type="button"

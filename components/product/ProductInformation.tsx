@@ -70,20 +70,6 @@ export default function ProductInformation({
   return (
     <section className="min-w-0 lg:col-span-5">
       <div className="lg:sticky lg:top-28">
-        {/* CATEGORY */}
-        <TextReveal
-          as="p"
-          text={product.category.name}
-          className="
-            text-[15px]
-            font-normal
-            leading-[1.3]
-            tracking-[-0.02em]
-            text-[#1a1817]/50
-            md:text-[17px]
-          "
-        />
-
         {/* PRODUCT TITLE */}
         <h1
           className="
@@ -95,10 +81,10 @@ export default function ProductInformation({
             font-bold
             uppercase
             font-display
-            leading-[1.15]
+            leading-[0.9]
             tracking-[-0.04em]
-            md:text-[clamp(36px,4vw,56px)]
-            lg:text-[clamp(36px,3.2vw,56px)]
+            md:text-[clamp(36px,3.4vw,56px)]
+            lg:text-[clamp(36px,2.7vw,56px)]
           "
         >
           <motion.span

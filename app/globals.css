@@ -5,20 +5,20 @@
 
 @theme inline {
   --font-sans: var(--font-inter-tight);
-  --font-display: var(--font-nohemi);
+  --font-display: var(--font-merchant);
 }
 
 /* GLOBAL */
 
 html {
   min-height: 100%;
-  background: #fbfbf9;
+  background: #fdfdfd;
   scrollbar-width: none;
 }
 
 body {
   min-height: 100%;
-  background: #fbfbf9;
+  background: #fdfdfd;
   color: #161310;
 
   font-family: var(--font-eudoxus), Arial, Helvetica, sans-serif;

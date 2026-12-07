@@ -122,7 +122,7 @@ function FooterColumn({
         leading-[1.2]
         tracking-[-0.025em]
         lg:gap-1
-        lg:text-[clamp(22px,2.2vw,34px)]
+        lg:text-[clamp(22px,1.8vw,34px)]
       "
     >
       {links.map((link) => (
@@ -266,7 +266,7 @@ export default function Footer() {
               tracking-[-0.025em]
               lg:block
               lg:justify-self-end
-              lg:text-[clamp(22px,2.2vw,34px)]
+              lg:text-[clamp(22px,1.8vw,34px)]
             "
           >
             <a

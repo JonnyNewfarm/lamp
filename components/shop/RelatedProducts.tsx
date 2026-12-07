@@ -49,9 +49,11 @@ export default function RelatedProducts({
           className="
             mb-10
             text-[32px]
-            font-medium
             leading-[1.05]
-            tracking-[-0.04em]
+            tracking-[-0.015em]
+            uppercase
+            font-display
+            font-bold
             md:text-[clamp(36px,3vw,52px)]
           "
         >

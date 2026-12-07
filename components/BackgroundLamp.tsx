@@ -25,7 +25,7 @@ export default function BackgroundLamp() {
   return (
     <section
       ref={sectionRef}
-      className="relative h-svh w-full overflow-hidden sm:h-[140svh]"
+      className="relative h-[85svh] w-full overflow-hidden sm:h-[140svh]"
     >
       <motion.div
         style={{

@@ -7,28 +7,22 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 
 const categories = [
   {
-    title: "Table",
-    src: "/table-lamp-1.jpg",
-    href: "/shop?category=table-lamps",
-    aspect: "aspect-[5/6]",
+    title: "Pendant",
+    src: "/forms-1.jpg",
+    href: "/shop?category=pendant-lamps",
+    aspect: "aspect-[3/2]",
   },
   {
-    title: "Pendant",
-    src: "/pendant-1.jpg",
-    href: "/shop?category=pendant-lamps",
+    title: "Table",
+    src: "/forms-3.jpg",
+    href: "/shop?category=table-lamps",
     aspect: "aspect-[3/4]",
   },
   {
-    title: "Wall",
-    src: "/hero-small-3.jpg",
-    href: "/shop?category=wall-lamps",
-    aspect: "aspect-[2/3]",
-  },
-  {
     title: "Floor",
-    src: "/floor-lamp.jpg",
+    src: "/forms-2.jpg",
     href: "/shop?category=floor-lamps",
-    aspect: "aspect-[5/6]",
+    aspect: "aspect-[3/2]",
   },
 ];
 
@@ -46,10 +40,11 @@ export default function LightingCategories() {
       className="
         relative w-full
         bg-[#fbfbf9]
-        px-4 pb-20
-        pt-24
+        px-4
+        pt-20 pb-20
         text-[#161310]
-        md:px-[1.5vw]
+        md:px-5
+        md:pt-[9vw]
         md:pb-[12vw]
       "
     >
@@ -58,46 +53,56 @@ export default function LightingCategories() {
       <h2
         ref={headingRef}
         className="
-          mb-5
-          overflow-hidden
+          mb-4
           font-display font-bold
-          text-[clamp(24px,6vw,36px)]
+          text-[clamp(28px,8vw,42px)]
           uppercase
-          leading-none
-          tracking-normal
-          md:mb-[2vw]
-          md:text-[4vw]
+          leading-[0.8]
+          tracking-[-0.025em]
+          md:mb-[1.2vw]
+          md:text-[3.8vw]
         "
       >
-        <motion.span
-          initial={false}
-          animate={{
-            y: isInView || reducedMotion ? "0%" : "110%",
-          }}
-          transition={{
-            duration: reducedMotion ? 0 : 1.1,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="block py-[0.045em]"
-        >
-          FORMS OF LIGHT
-        </motion.span>
+        {["DIFFERENT", "FORMS OF LIGHT"].map((line, index) => (
+          <span key={line} className="block overflow-hidden">
+            <motion.span
+              initial={false}
+              animate={{
+                y: isInView || reducedMotion ? "0%" : "115%",
+              }}
+              transition={{
+                duration: reducedMotion ? 0 : 1.1,
+                delay: reducedMotion ? 0 : index * 0.08,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="block py-[0.06em]"
+            >
+              {line}
+            </motion.span>
+          </span>
+        ))}
       </h2>
 
       {/* CATEGORIES */}
 
       <div
         className="
-          grid grid-cols-2
+          grid grid-cols-1
           items-start
-          gap-x-5 gap-y-10
-          md:grid-cols-[0.78fr_0.85fr_0.94fr_0.85fr]
-          md:gap-x-[2.5vw]
+          gap-y-8
+          md:grid-cols-12
+          md:gap-x-5
           md:gap-y-0
         "
       >
         {categories.map((category) => (
-          <article key={category.title} className="min-w-0 w-full">
+          <article
+            key={category.title}
+            className="
+              min-w-0 w-full
+              md:col-span-4
+            "
+          >
             <Link href={category.href} className="group block w-full">
               {/* IMAGE */}
 
@@ -112,10 +117,7 @@ export default function LightingCategories() {
                   src={category.src}
                   alt={`${category.title} lighting`}
                   fill
-                  sizes="
-                    (min-width: 768px) 25vw,
-                    50vw
-                  "
+                  sizes="(min-width: 768px) 33vw, 100vw"
                   loading="lazy"
                   draggable={false}
                   className="
@@ -138,11 +140,11 @@ export default function LightingCategories() {
                 className="
                   mt-2
                   font-sans font-medium
-                  text-[16px]
+                  text-[20px]
                   leading-none
-                  tracking-normal
-                  md:mt-3
-                  md:text-[clamp(18px,1.8vw,28px)]
+                  tracking-[-0.02em]
+                  md:mt-2
+                  md:text-[clamp(18px,2vw,28px)]
                 "
               >
                 {category.title}

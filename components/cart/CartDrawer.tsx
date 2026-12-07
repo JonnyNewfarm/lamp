@@ -246,8 +246,10 @@ export default function CartDrawer() {
                 <div>
                   <h3
                     className="
-                      text-[clamp(32px,4vw,48px)]
-                      font-medium
+                      text-[clamp(32px,2.5vw,48px)]
+                      font-bold
+                      font-display
+                      uppercase
                       leading-[1.05]
                       tracking-[-0.01em]
                     "

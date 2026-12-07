@@ -66,7 +66,7 @@ export default function ShopHeader({
               md:text-[clamp(36px,4vw,52px)]
             "
           >
-            EXPLORE LIGHTING{" "}
+            THE COLLECTION{" "}
           </motion.h1>
         </div>
 
