@@ -250,67 +250,58 @@ export default function CaleroHero() {
         <div
           aria-hidden={introStarted}
           className="
-            pointer-events-none
-            absolute inset-0 z-0
-            flex items-center justify-center
-            bg-[#161310]
-            text-[#fbfbf9]
-          "
+      pointer-events-none
+      absolute inset-0 z-0
+      flex items-center justify-center
+      bg-[#161310]
+      text-white
+    "
         >
-          <div
-            aria-label="Calm by Design"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{
+              opacity: introStarted ? 0 : 1,
+              y: introStarted ? -15 : 0,
+            }}
+            transition={{
+              duration: 0.8,
+              ease: "easeInOut",
+            }}
             className="
-              flex items-center justify-center
-              gap-x-[0.25em]
-              whitespace-nowrap
-              font-sans font-medium
-              text-[22px]
-              leading-[1.2]
-              tracking-normal
-              md:text-[34px]
-            "
+    font-display font-bold
+    uppercase whitespace-nowrap
+    text-[24px] md:text-[42px]
+    leading-none tracking-normal
+  "
           >
-            {["Calm", "by", "Design"].map((word, index) => (
-              <span
-                key={word}
-                aria-hidden="true"
-                className="block overflow-hidden pb-[0.12em]"
-              >
-                <motion.span
-                  initial={{ y: "115%" }}
-                  animate={{ y: "0%" }}
-                  transition={{
-                    duration: 0.85,
-                    delay: 0.08 + index * 0.09,
-                    ease,
-                  }}
-                  className="block"
-                >
-                  {word}
-                </motion.span>
-              </span>
-            ))}
-          </div>
+            Calm by Design
+          </motion.div>
 
-          <div
+          <motion.div
             role="status"
             aria-label="Loading Calero Studio"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: introStarted ? 0 : 1 }}
+            transition={{
+              duration: 0.6,
+              ease,
+            }}
             className="
-              absolute bottom-5 right-5
-              md:bottom-8 md:right-8
-            "
+        absolute bottom-5 right-5
+        md:bottom-8 md:right-8
+      "
           >
             <div
               className="
-                h-[23px] w-[23px]
-                animate-spin
-                rounded-full
-                border-[1.5px]
-                border-white/20
-                border-t-white
-              "
+          h-[23px] w-[23px]
+          animate-spin
+          rounded-full
+          border-[1.5px]
+          border-white/20
+          border-t-white
+        "
             />
-          </div>
+          </motion.div>
         </div>
       )}
 

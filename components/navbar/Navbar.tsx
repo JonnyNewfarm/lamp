@@ -379,7 +379,7 @@ export default function Navbar() {
             visible={introReady}
             className="
               hidden md:block md:col-start-5 md:col-span-5
-              font-sans font-medium
+              font-sans font-normal
               text-[clamp(16px,min(1.7vw,2.7svh),26px)]
               leading-[1.1] tracking-normal
             "
