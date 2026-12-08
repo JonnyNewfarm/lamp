@@ -15,25 +15,30 @@ const interTight = Inter_Tight({
   display: "swap",
 });
 
-const merchant = localFont({
+const nohemi = localFont({
   src: [
     {
-      path: "../public/fonts/Merchant-Medium.woff2",
+      path: "../public/fonts/Nohemi-Medium.woff2",
       weight: "500",
       style: "normal",
     },
     {
-      path: "../public/fonts/Merchant-Bold.woff2",
+      path: "../public/fonts/Nohemi-Bold.woff2",
       weight: "700",
       style: "normal",
     },
     {
-      path: "../public/fonts/Merchant-Black.woff2",
+      path: "../public/fonts/Nohemi-ExtraBold.woff2",
+      weight: "800",
+      style: "normal",
+    },
+    {
+      path: "../public/fonts/Nohemi-Black.woff2",
       weight: "900",
       style: "normal",
     },
   ],
-  variable: "--font-merchant",
+  variable: "--font-nohemi",
   display: "swap",
 });
 
@@ -56,7 +61,7 @@ export default function RootLayout({
         className={`
           ${interTight.className}
           ${interTight.variable}
-          ${merchant.variable}
+          ${nohemi.variable}
         `}
       >
         <CartProvider>

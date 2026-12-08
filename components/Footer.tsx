@@ -185,9 +185,9 @@ export default function Footer() {
       <div
         className="
           px-4
-          pb-4
+          pb-2
           md:px-[1.5vw]
-          md:pb-[1.5vw]
+          md:pb-[0vw]
         "
       >
         <Link
@@ -209,8 +209,8 @@ export default function Footer() {
             aria-hidden="true"
             className="
               ml-[0.12em]
-              font-sans font-medium
-              text-[0.44em]
+              font-sans font-semibold
+              text-[0.3em]
               leading-none
               tracking-normal
             "

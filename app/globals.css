@@ -5,7 +5,7 @@
 
 @theme inline {
   --font-sans: var(--font-inter-tight);
-  --font-display: var(--font-merchant);
+  --font-display: var(--font-nohemi);
 }
 
 /* GLOBAL */

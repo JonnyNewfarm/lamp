@@ -27,6 +27,51 @@ function shouldSkipPreloader() {
   return navigation ? new URL(navigation.name).pathname !== "/" : false;
 }
 
+function CollectionLink({ enabled }: { enabled: boolean }) {
+  return (
+    <Link
+      href="/shop"
+      tabIndex={enabled ? 0 : -1}
+      style={{
+        pointerEvents: enabled ? "auto" : "none",
+      }}
+      className="
+        group
+        inline-flex items-center
+gap-[0.35em]
+        whitespace-nowrap
+        font-sans font-medium
+        leading-none
+        tracking-normal
+      "
+    >
+      <span>Collection</span>
+
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        className="
+          h-[0.9em] w-[0.9em]
+          shrink-0
+          transition-transform duration-500
+          ease-[cubic-bezier(0.16,1,0.3,1)]
+          group-hover:translate-x-1
+          motion-reduce:transition-none
+        "
+      >
+        <path
+          d="M3 12H21M14 5L21 12L14 19"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </Link>
+  );
+}
+
 export default function CaleroHero() {
   const { setIntroStage } = useHeroIntro();
   const reducedMotion = useReducedMotion() ?? false;
@@ -221,7 +266,7 @@ export default function CaleroHero() {
               font-sans font-medium
               text-[22px]
               leading-[1.2]
-              tracking-[-0.04em]
+              tracking-normal
               md:text-[34px]
             "
           >
@@ -287,12 +332,12 @@ export default function CaleroHero() {
         "
       >
         <picture>
-          <source media="(min-width: 768px)" srcSet="/calero-bg-2.png" />
+          <source media="(min-width: 768px)" srcSet="/hero-bg-7.png" />
 
           <Image
             ref={imageRef}
-            src="/calero-bg-1.png"
-            alt="A vintage ceramic table lamp"
+            src="/hero-bg-9.png"
+            alt="A vintage floral table lamp in a warm interior"
             fill
             sizes="100vw"
             loading="eager"
@@ -300,10 +345,10 @@ export default function CaleroHero() {
             unoptimized
             draggable={false}
             className="
-      select-none
-      object-cover
-      object-center
-    "
+              select-none
+              object-cover
+              object-center
+            "
           />
         </picture>
       </motion.div>
@@ -315,68 +360,76 @@ export default function CaleroHero() {
           pointer-events-none
           absolute inset-x-0 top-1/2 z-30
           grid -translate-y-1/2
-          grid-cols-6 items-center
+          grid-cols-6 items-start
           gap-x-3
           px-4
           font-sans font-medium
-          text-[clamp(13px,5vw,18px)]
+          text-[clamp(15px,4.5vw,20px)]
           leading-[1.1]
-          tracking-[-0.015em]
+          tracking-normal
           md:grid-cols-12
           md:gap-x-5
           md:px-5
           md:text-[clamp(18px,2vw,48px)]
         "
       >
-        <div className="col-start-1 col-span-3 overflow-hidden md:col-span-4">
-          <motion.span
-            initial={false}
-            animate={reveal}
-            transition={transition(0)}
-            className="block pb-[0.08em]"
-          >
-            <span className="hidden md:inline">Thoughtful design</span>
-
-            <Link
-              href="/shop"
-              tabIndex={introFinished ? 0 : -1}
-              style={{ pointerEvents: introFinished ? "auto" : "none" }}
-              className="group inline-flex items-center gap-[0.35em] whitespace-nowrap md:hidden"
-            >
-              Collection
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-[0.85em] w-[0.85em] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
-              >
-                <path
-                  d="M4 12H20M14 6L20 12L14 18"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
-          </motion.span>
-        </div>
+        {/* AMBIENT DESKTOP / COLLECTION MOBILE */}
 
         <div
           className="
-            col-start-6
+            col-start-1 col-span-3
+            overflow-hidden
+            md:col-span-4
+          "
+        >
+          <motion.div
+            initial={false}
+            animate={reveal}
+            transition={transition(0)}
+            className="pb-[0.12em]"
+          >
+            <span className="hidden md:block">Ambient</span>
+
+            <div className="md:hidden">
+              <CollectionLink enabled={introFinished} />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* INTERIOR ESSENTIALS */}
+
+        <div
+          className="
+            hidden overflow-hidden
+            md:col-start-5 md:col-span-6
+            md:block
+          "
+        >
+          <motion.span
+            initial={false}
+            animate={reveal}
+            transition={transition(0.06)}
+            className="block pb-[0.12em]  italic"
+          >
+            Interior essentials
+          </motion.span>
+        </div>
+
+        {/* YEAR */}
+
+        <div
+          className="
+            col-start-5 col-span-2
             overflow-hidden
             text-right
-            md:col-start-10
-            md:col-span-2
-            md:text-left
+            md:col-start-11 md:col-span-2
           "
         >
           <motion.span
             initial={false}
             animate={reveal}
             transition={transition(0.12)}
-            className="block pb-[0.08em]"
+            className="block pb-[0.12em]"
           >
             2026
           </motion.span>
@@ -391,68 +444,36 @@ export default function CaleroHero() {
           grid grid-cols-6
           items-end
           gap-x-3
-          px-4 pb-4
+          px-4 pb-2
           md:grid-cols-12
-          md:items-baseline
           md:gap-x-5
           md:px-5
-          md:pb-0
+          md:pb-2
         "
       >
-        {/* COLLECTION */}
+        {/* COLLECTION — DESKTOP ONLY */}
 
-        <div className="hidden overflow-hidden md:col-span-6 md:block">
+        <div
+          className="
+            hidden overflow-hidden
+            md:col-start-1 md:col-span-6
+            md:block
+          "
+        >
           <motion.div
             initial={false}
             animate={reveal}
             transition={transition(0.12)}
+            className="
+              pb-[0.12em]
+              text-[clamp(18px,2vw,48px)]
+            "
           >
-            <Link
-              href="/shop"
-              tabIndex={introFinished ? 0 : -1}
-              style={{
-                pointerEvents: introFinished ? "auto" : "none",
-              }}
-              className="
-                group
-                inline-flex items-center
-                gap-[0.3em]
-                whitespace-nowrap
-                font-sans font-medium
-                text-[clamp(16px,4.5vw,24px)]
-                leading-none
-                tracking-[-0.015em]
-                md:text-[clamp(18px,2vw,48px)]
-              "
-            >
-              Collection
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="
-                  h-[0.65em] w-[0.65em]
-                  shrink-0
-                  transition-transform
-                  duration-500
-                  ease-[cubic-bezier(0.16,1,0.3,1)]
-                  group-hover:translate-x-0.5
-                  motion-reduce:transition-none
-                "
-              >
-                <path
-                  d="M4 12H20M14 6L20 12L14 18"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
+            <CollectionLink enabled={introFinished} />
           </motion.div>
         </div>
 
-        {/* HEADLINE — MERCHANT */}
+        {/* HEADLINE */}
 
         <h1
           className="
@@ -460,25 +481,22 @@ export default function CaleroHero() {
             m-0 min-w-0
             overflow-hidden
             text-left
-            font-display font-medium
+            font-display font-bold
             uppercase
-            leading-[0.95]
-            tracking-[-0.025em]
+            leading-none
+            tracking-normal
             whitespace-nowrap
-            text-[clamp(30px,9vw,60px)]
+            text-[clamp(28px,8.5vw,60px)]
             md:col-start-7
             md:col-span-6
-            md:text-left
-            md:leading-none
-            md:whitespace-nowrap
-            md:text-[4.8vw]
+            md:text-[4.5vw]
           "
         >
           <motion.span
             initial={false}
             animate={reveal}
             transition={transition(0.06)}
-            className="block py-[0.08em]"
+            className="block pt-[0.08em]"
           >
             A STUDY IN LIGHT
           </motion.span>

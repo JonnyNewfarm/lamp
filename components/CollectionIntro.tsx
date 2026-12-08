@@ -6,7 +6,7 @@ export default function CollectionIntro() {
       className="
         relative w-full
         bg-[#fbfbf9]
-        px-4 pt-14 pb-12
+        px-4 pt-8 pb-12
         text-[#161310]
         md:px-[1.5vw]
         md:pt-[3vw]
