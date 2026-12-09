@@ -253,7 +253,7 @@ export default function CaleroHero() {
       pointer-events-none
       absolute inset-0 z-0
       flex items-center justify-center
-      bg-[#161310]
+      bg-[#0d0b0a]
       text-white
     "
         >

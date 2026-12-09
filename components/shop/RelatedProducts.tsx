@@ -50,7 +50,7 @@ export default function RelatedProducts({
             mb-6
             text-[32px]
             leading-[1.05]
-            tracking-[-0.015em]
+            tracking-[-0.01em]
             uppercase
             font-display
             font-bold

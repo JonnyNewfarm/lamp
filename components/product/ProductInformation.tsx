@@ -82,7 +82,7 @@ export default function ProductInformation({
             uppercase
             font-display
             leading-[0.9]
-            tracking-[-0.04em]
+            tracking-[-0.01em]
             md:text-[clamp(36px,3.4vw,56px)]
             lg:text-[clamp(36px,2.7vw,56px)]
           "
