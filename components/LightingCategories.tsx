@@ -20,7 +20,7 @@ const categories = [
   },
   {
     title: "Floor",
-    src: "/forms-2.jpg",
+    src: "/floor-4.jpg",
     href: "/shop?category=floor-lamps",
     aspect: "aspect-[3/2]",
   },
