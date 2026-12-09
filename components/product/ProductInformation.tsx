@@ -69,7 +69,7 @@ export default function ProductInformation({
 
   return (
     <section className="min-w-0 lg:col-span-5">
-      <div className="lg:sticky lg:top-28">
+      <div className=" lg:top-28">
         {/* PRODUCT TITLE */}
         <h1
           className="

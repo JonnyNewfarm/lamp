@@ -103,9 +103,14 @@ function DesktopNavLink({
       href={href}
       aria-current={isActive ? "page" : undefined}
       className="
-        group relative
-        inline-flex items-center
+        group
+        relative
+        inline-flex
+        w-fit
+        items-center
+        overflow-hidden
         whitespace-nowrap
+        pb-[2px]
         leading-none
       "
     >
@@ -115,18 +120,20 @@ function DesktopNavLink({
         aria-hidden="true"
         className={`
           pointer-events-none
-          absolute inset-x-0
-          -bottom-[3px]
-          h-px bg-current
-          origin-left
+          absolute
+          bottom-0
+          left-0
+          h-[1px]
+          w-full
+          origin-right
+          bg-current
           transition-transform
-          duration-300
-          ease-[cubic-bezier(0.16,1,0.3,1)]
-          ${
-            isActive
-              ? "scale-x-100"
-              : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-          }
+          duration-500
+          ease-[cubic-bezier(0.76,0,0.24,1)]
+          group-hover:origin-left
+          group-hover:scale-x-100
+          group-focus-visible:scale-x-100
+          ${isActive ? "scale-x-100" : "scale-x-0"}
         `}
       />
     </Link>

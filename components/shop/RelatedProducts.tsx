@@ -47,7 +47,7 @@ export default function RelatedProducts({
 
         <h2
           className="
-            mb-10
+            mb-6
             text-[32px]
             leading-[1.05]
             tracking-[-0.015em]
