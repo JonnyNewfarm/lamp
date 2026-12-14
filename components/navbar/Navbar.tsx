@@ -31,6 +31,9 @@ const ITEM_DURATION = 0.95;
 const ITEM_STAGGER = 0.09;
 const ITEM_RISE = 14;
 
+const SCROLL_DIRECTION_THRESHOLD = 24;
+const NAVBAR_TOP_THRESHOLD = 40;
+
 const desktopLinks = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
@@ -126,9 +129,18 @@ export default function Navbar() {
   const reducedMotion = useReducedMotion() ?? false;
 
   const headerRef = useRef<HTMLElement>(null);
-  const previousScrollY = useRef(0);
+  const scrollAnchor = useRef(0);
+  const heroColorBoundary = useRef(Infinity);
+  const navigationVisibleRef = useRef(true);
+  const overHeroRef = useRef(pathname === "/");
 
   const [isNavigationVisible, setIsNavigationVisible] = useState(true);
+
+  const setNavbarVisibility = useCallback((visible: boolean) => {
+    if (navigationVisibleRef.current === visible) return;
+    navigationVisibleRef.current = visible;
+    setIsNavigationVisible(visible);
+  }, []);
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -157,25 +169,33 @@ export default function Navbar() {
   NAVBAR COLOR
   ========================================= */
 
+  const syncNavbarColor = useCallback((currentScrollY: number) => {
+    const next = currentScrollY < heroColorBoundary.current;
+
+    if (next === overHeroRef.current) return;
+
+    overHeroRef.current = next;
+    setIsOverHero(next);
+  }, []);
+
   const updateNavbarColor = useCallback(() => {
+    const hero =
+      pathname === "/" ? document.getElementById("calero-hero") : null;
+
+    const currentScrollY = window.scrollY;
+
     if (pathname !== "/") {
-      setIsOverHero(false);
-      return;
+      heroColorBoundary.current = -Infinity;
+    } else if (!hero) {
+      heroColorBoundary.current = Infinity;
+    } else {
+      const headerHeight = headerRef.current?.offsetHeight ?? 80;
+      heroColorBoundary.current =
+        hero.getBoundingClientRect().bottom + currentScrollY - headerHeight / 2;
     }
 
-    const hero = document.getElementById("calero-hero");
-
-    if (!hero) {
-      setIsOverHero(true);
-      return;
-    }
-
-    const heroBottom = hero.getBoundingClientRect().bottom;
-
-    const headerHeight = headerRef.current?.offsetHeight ?? 80;
-
-    setIsOverHero(heroBottom > headerHeight / 2);
-  }, [pathname]);
+    syncNavbarColor(currentScrollY);
+  }, [pathname, syncNavbarColor]);
 
   useLayoutEffect(() => {
     updateNavbarColor();
@@ -183,19 +203,17 @@ export default function Navbar() {
     window.addEventListener("resize", updateNavbarColor);
 
     const hero = document.getElementById("calero-hero");
-
+    const header = headerRef.current;
     const observer =
-      hero && typeof ResizeObserver !== "undefined"
+      typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(updateNavbarColor)
         : null;
 
-    if (hero) {
-      observer?.observe(hero);
-    }
+    if (hero) observer?.observe(hero);
+    if (header) observer?.observe(header);
 
     return () => {
       window.removeEventListener("resize", updateNavbarColor);
-
       observer?.disconnect();
     };
   }, [updateNavbarColor]);
@@ -205,26 +223,38 @@ export default function Navbar() {
   ========================================= */
 
   useMotionValueEvent(scrollY, "change", (currentScrollY) => {
-    updateNavbarColor();
+    const y = Math.max(0, currentScrollY);
+
+    syncNavbarColor(y);
 
     if (isMenuOpen || !introReady || heroIsPlaying) {
-      previousScrollY.current = currentScrollY;
+      scrollAnchor.current = y;
       return;
     }
 
-    const previous = previousScrollY.current;
-    const difference = currentScrollY - previous;
-
-    if (currentScrollY < 40) {
-      setIsNavigationVisible(true);
-      previousScrollY.current = currentScrollY;
+    if (y < NAVBAR_TOP_THRESHOLD) {
+      setNavbarVisibility(true);
+      scrollAnchor.current = y;
       return;
     }
 
-    if (Math.abs(difference) < 4) return;
+    if (navigationVisibleRef.current) {
+      // Track the highest position until the user scrolls down far enough.
+      scrollAnchor.current = Math.min(scrollAnchor.current, y);
 
-    setIsNavigationVisible(difference < 0);
-    previousScrollY.current = currentScrollY;
+      if (y - scrollAnchor.current >= SCROLL_DIRECTION_THRESHOLD) {
+        setNavbarVisibility(false);
+        scrollAnchor.current = y;
+      }
+    } else {
+      // Track the lowest position until the user scrolls up far enough.
+      scrollAnchor.current = Math.max(scrollAnchor.current, y);
+
+      if (scrollAnchor.current - y >= SCROLL_DIRECTION_THRESHOLD) {
+        setNavbarVisibility(true);
+        scrollAnchor.current = y;
+      }
+    }
   });
 
   /* =========================================
@@ -233,19 +263,19 @@ export default function Navbar() {
 
   useLayoutEffect(() => {
     setIsMenuOpen(false);
-    setIsNavigationVisible(true);
+    setNavbarVisibility(true);
 
-    previousScrollY.current = window.scrollY;
+    scrollAnchor.current = Math.max(0, window.scrollY);
 
     updateNavbarColor();
-  }, [pathname, updateNavbarColor]);
+  }, [pathname, updateNavbarColor, setNavbarVisibility]);
 
   useLayoutEffect(() => {
     if (!introReady) return;
-    previousScrollY.current = window.scrollY;
-    setIsNavigationVisible(true);
+    scrollAnchor.current = Math.max(0, window.scrollY);
+    setNavbarVisibility(true);
     updateNavbarColor();
-  }, [introReady, heroIsPlaying, updateNavbarColor]);
+  }, [introReady, heroIsPlaying, updateNavbarColor, setNavbarVisibility]);
 
   /* =========================================
   MOBILE SCROLL LOCK
