@@ -63,7 +63,7 @@ export default function LightingCategories() {
           md:text-[3.8vw]
         "
       >
-        {["DIFFERENT", "FORMS OF LIGHT"].map((line, index) => (
+        {["FORMS OF LIGHT"].map((line, index) => (
           <span key={line} className="block overflow-hidden">
             <motion.span
               initial={false}

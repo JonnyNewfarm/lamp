@@ -37,10 +37,13 @@ function CollectionLink({ enabled }: { enabled: boolean }) {
       }}
       className="
         group
-        inline-flex items-center
-gap-[0.35em]
+        inline-flex items-center gap-[0.35em]
+        h-[clamp(32px,8vw,56px)] w-[43.5vw]
+        justify-between bg-[#fbfbf9] px-[1.6vw] text-[#161310]
+        md:h-[clamp(32px,3vw,64px)] md:w-[15vw]
+        md:px-[0.55vw]
         whitespace-nowrap
-        font-sans font-medium
+        font-sans font-normal
         leading-none
         tracking-normal
       "
@@ -258,18 +261,24 @@ export default function CaleroHero() {
     "
         >
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 0, y: 0 }}
             animate={{
               opacity: introStarted ? 0 : 1,
-              y: introStarted ? -15 : 0,
+              y: introStarted ? 80 : 0,
             }}
             transition={{
-              duration: 0.8,
-              ease: "easeInOut",
+              opacity: {
+                duration: introStarted ? 0.95 : 0.8,
+                ease: "easeInOut",
+              },
+              y: {
+                duration: 1.35,
+                ease: backgroundEase,
+              },
             }}
             className="
-    font-display font-bold
-    uppercase whitespace-nowrap
+    font-display font-medium
+    whitespace-nowrap
     text-[24px] md:text-[42px]
     leading-none tracking-normal
   "
@@ -323,12 +332,12 @@ export default function CaleroHero() {
         "
       >
         <picture>
-          <source media="(min-width: 768px)" srcSet="/hero-bg-7.png" />
+          <source media="(min-width: 768px)" srcSet="/lampe-bg-24.png" />
 
           <Image
             ref={imageRef}
-            src="/hero-bg-9.png"
-            alt="A vintage floral table lamp in a warm interior"
+            src="/lampe-bg-24.png"
+            alt="Calero lighting collection"
             fill
             sizes="100vw"
             loading="eager"
@@ -338,88 +347,88 @@ export default function CaleroHero() {
             className="
               select-none
               object-cover
-              object-center
+              object-[52%_center] md:object-center
             "
           />
         </picture>
       </motion.div>
 
-      {/* MIDDLE CONTENT */}
+      {/* DESKTOP — EDITION / AMBIENT */}
 
       <div
         className="
-          pointer-events-none
-          absolute inset-x-0 top-1/2 z-30
-          grid -translate-y-1/2
-          grid-cols-6 items-start
-          gap-x-3
-          px-4
-          font-sans font-medium
-          text-[clamp(15px,4.5vw,20px)]
-          leading-[1.1]
-          tracking-normal
-          md:grid-cols-12
-          md:gap-x-5
-          md:px-5
-          md:text-[clamp(18px,2vw,48px)]
+          pointer-events-none absolute inset-x-0 top-[43.5%] z-30
+          hidden font-sans font-normal leading-[1.02]
+          text-[clamp(17px,2.15vw,42px)] md:block
         "
       >
-        {/* AMBIENT DESKTOP / COLLECTION MOBILE */}
-
-        <div
-          className="
-            col-start-1 col-span-3
-            overflow-hidden
-            md:col-span-4
-          "
-        >
-          <motion.div
+        <div className="absolute left-[1%] overflow-hidden">
+          <motion.span
             initial={false}
             animate={reveal}
             transition={transition(0)}
-            className="pb-[0.12em]"
+            className="block pb-[0.12em]"
           >
-            <span className="hidden md:block">Ambient</span>
-
-            <div className="md:hidden">
-              <CollectionLink enabled={introFinished} />
-            </div>
-          </motion.div>
-        </div>
-
-        {/* INTERIOR ESSENTIALS */}
-
-        <div
-          className="
-            hidden overflow-hidden
-            md:col-start-5 md:col-span-6
-            md:block
-          "
-        >
-          <motion.span
-            initial={false}
-            animate={reveal}
-            transition={transition(0.06)}
-            className="block pb-[0.12em]  italic"
-          >
-            Interior essentials
+            Edition 01
           </motion.span>
         </div>
 
-        {/* YEAR */}
+        <h1 className="absolute left-[50.8%] m-0 font-normal">
+          <span className="block overflow-hidden">
+            <motion.span
+              initial={false}
+              animate={reveal}
+              transition={transition(0.06)}
+              className="block"
+            >
+              Ambient
+            </motion.span>
+          </span>
+          <span className="block overflow-hidden">
+            <motion.span
+              initial={false}
+              animate={reveal}
+              transition={transition(0.12)}
+              className="block pb-[0.12em] font-bold"
+            >
+              Interior essentials
+            </motion.span>
+          </span>
+        </h1>
+      </div>
 
-        <div
-          className="
-            col-start-5 col-span-2
-            overflow-hidden
-            text-right
-            md:col-start-11 md:col-span-2
-          "
+      {/* DESKTOP — COLLECTION / YEAR */}
+
+      <div className="absolute bottom-[2%] left-[1%] z-40 hidden overflow-hidden md:block">
+        <motion.div
+          initial={false}
+          animate={reveal}
+          transition={transition(0.12)}
+          className="text-[clamp(13px,1.5vw,30px)]"
         >
+          <CollectionLink enabled={introFinished} />
+        </motion.div>
+      </div>
+
+      {/* DESKTOP — BOTTOM LABELS */}
+
+      <div className="pointer-events-none absolute bottom-[2%] left-[50.8%] right-[0.7%] z-40 hidden items-end justify-between font-sans font-normal leading-none text-[clamp(17px,2.15vw,42px)] md:flex">
+        <div className="overflow-hidden">
           <motion.span
             initial={false}
             animate={reveal}
-            transition={transition(0.12)}
+            transition={transition(0.18)}
+            className="block pb-[0.12em]"
+          >
+            Calm by design
+          </motion.span>
+        </div>
+
+        <div className="overflow-hidden">
+          <motion.span
+            initial={false}
+            animate={reveal}
+            transition={transition(0.24)}
             className="block pb-[0.12em]"
           >
             2026
@@ -427,71 +436,42 @@ export default function CaleroHero() {
         </div>
       </div>
 
-      {/* BOTTOM CONTENT */}
+      {/* MOBILE — AMBIENT */}
 
-      <div
-        className="
-          absolute inset-x-0 bottom-0 z-40
-          grid grid-cols-6
-          items-end
-          gap-x-3
-          px-4 pb-2
-          md:grid-cols-12
-          md:gap-x-5
-          md:px-5
-          md:pb-2
-        "
-      >
-        {/* COLLECTION — DESKTOP ONLY */}
-
-        <div
-          className="
-            hidden overflow-hidden
-            md:col-start-1 md:col-span-6
-            md:block
-          "
-        >
-          <motion.div
+      <h1 className="pointer-events-none absolute left-[2.7%] right-[2.7%] top-[39%] z-30 m-0 font-sans font-normal leading-[0.96] text-[clamp(23px,8.2vw,44px)] md:hidden">
+        <span className="block overflow-hidden">
+          <motion.span
             initial={false}
             animate={reveal}
-            transition={transition(0.12)}
-            className="
-              pb-[0.12em]
-              text-[clamp(18px,2vw,48px)]
-            "
+            transition={transition(0)}
+            className="block"
           >
-            <CollectionLink enabled={introFinished} />
-          </motion.div>
-        </div>
-
-        {/* HEADLINE */}
-
-        <h1
-          className="
-            col-start-1 col-span-6
-            m-0 min-w-0
-            overflow-hidden
-            text-left
-            font-display font-bold
-            uppercase
-            leading-none
-            tracking-normal
-            whitespace-nowrap
-            text-[clamp(28px,8.5vw,60px)]
-            md:col-start-7
-            md:col-span-6
-            md:text-[4.5vw]
-          "
-        >
+            Ambient
+          </motion.span>
+        </span>
+        <span className="block overflow-hidden">
           <motion.span
             initial={false}
             animate={reveal}
             transition={transition(0.06)}
-            className="block pt-[0.08em]"
+            className="block whitespace-nowrap pb-[0.12em] font-bold"
           >
-            A STUDY IN LIGHT
+            Interior essentials
           </motion.span>
-        </h1>
+        </span>
+      </h1>
+
+      {/* MOBILE — COLLECTION */}
+
+      <div className="absolute bottom-[2.7%] left-[2.7%] z-40 overflow-hidden md:hidden">
+        <motion.div
+          initial={false}
+          animate={reveal}
+          transition={transition(0.12)}
+          className="text-[clamp(14px,4.5vw,22px)]"
+        >
+          <CollectionLink enabled={introFinished} />
+        </motion.div>
       </div>
     </section>
   );

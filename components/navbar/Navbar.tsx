@@ -102,40 +102,19 @@ function DesktopNavLink({
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className="
-        group
-        relative
-        inline-flex
-        w-fit
-        items-center
-        overflow-hidden
-        whitespace-nowrap
-        pb-[2px]
-        leading-none
-      "
+      className={`
+        inline-flex w-fit items-baseline
+        whitespace-nowrap leading-none
+        no-underline hover:no-underline
+        transition-opacity duration-300
+        hover:opacity-100 focus-visible:opacity-100
+        ${isActive ? "font-semibold opacity-100" : "font-normal opacity-70"}
+      `}
     >
-      <span>{label}</span>
-
-      <span
-        aria-hidden="true"
-        className={`
-          pointer-events-none
-          absolute
-          bottom-0
-          left-0
-          h-[1px]
-          w-full
-          origin-right
-          bg-current
-          transition-transform
-          duration-500
-          ease-[cubic-bezier(0.76,0,0.24,1)]
-          group-hover:origin-left
-          group-hover:scale-x-100
-          group-focus-visible:scale-x-100
-          ${isActive ? "scale-x-100" : "scale-x-0"}
-        `}
-      />
+      {label}
+      <span aria-hidden="true" className="mr-[0.22em]">
+        ,
+      </span>
     </Link>
   );
 }
@@ -322,8 +301,8 @@ export default function Navbar() {
           px-4 py-5
           font-sans
           transition-colors duration-300
-          md:px-5
-          md:py-5
+          md:px-[1%]
+          md:py-[1.2vw]
           ${navbarTextColor}
         `}
       >
@@ -333,16 +312,12 @@ export default function Navbar() {
             flex w-full
             items-start
             justify-between
-            md:grid md:grid-cols-12 md:gap-x-5
+            md:relative md:flex
           "
         >
           {/* LOGO */}
 
-          <FadeItem
-            index={0}
-            visible={introReady}
-            className="shrink-0 md:col-start-1 md:col-span-4"
-          >
+          <FadeItem index={0} visible={introReady} className="shrink-0">
             <Link
               href="/"
               aria-label="Calero home"
@@ -350,13 +325,13 @@ export default function Navbar() {
                 inline-flex
                 items-start
                 whitespace-nowrap
-                font-display
+                font-display md:font-sans
                 font-medium
                 uppercase
                 leading-none
                 tracking-normal
                 text-[26px]
-                md:text-[clamp(30px,min(3.7vw,5svh),64px)]
+                md:text-[clamp(13px,1.45vw,26px)]
                 text-inherit!
               "
               style={{ color: "inherit" }}
@@ -379,73 +354,50 @@ export default function Navbar() {
             </Link>
           </FadeItem>
 
-          {/* BRAND TEXT — COLUMN 5 */}
+          {/* EDITORIAL TEXT */}
 
-          <FadeItem
-            index={1}
-            visible={introReady}
-            className="
-              hidden md:block md:col-start-5 md:col-span-5
-              font-sans font-normal
-              text-[clamp(16px,min(1.7vw,2.7svh),26px)]
-              leading-[1] tracking-normal
-            "
-          >
-            <p>
-              For spaces that
-              <br />
-              feel like home.
-            </p>
-          </FadeItem>
-
-          {/* DESKTOP NAVIGATION — COLUMNS 10–12 */}
-
-          <div
-            className="
-              hidden
-              items-start
-              md:col-start-10 md:col-span-3
-md:grid-cols-3 md:gap-x-5              font-sans
-              font-medium
-              leading-none
-              tracking-normal
-              text-[clamp(16px,min(1.7vw,2.7svh),26px)]
-              md:flex
-              justify-between
-              w-full
-              [&_a]:text-inherit!
-              [&_button]:text-inherit!
-              [&_span]:text-inherit!
-              [&_button]:text-[length:inherit]!
-              [&_span]:text-[length:inherit]!
-              [&_button]:font-medium!
-              [&_span]:font-medium!
-              [&_button]:normal-case!
-            "
-          >
-            {desktopLinks.map((link, index) => (
-              <FadeItem
-                key={link.href}
-                index={index + 2}
-                visible={introReady}
-                className="min-w-0"
-              >
-                <DesktopNavLink
-                  href={link.href}
-                  label={link.label}
-                  pathname={pathname}
-                />
-              </FadeItem>
-            ))}
-
+          <div className="absolute left-[17.85%] top-0 hidden md:block">
             <FadeItem
-              index={4}
+              index={1}
               visible={introReady}
-              className="justify-self-end whitespace-nowrap"
+              className="font-sans font-medium text-[clamp(12px,1.35vw,24px)] leading-none"
             >
-              <CartButton />
+              Objects of light
             </FadeItem>
           </div>
+
+          <div className="absolute left-[50.82%] top-0 hidden md:block">
+            <FadeItem
+              index={2}
+              visible={introReady}
+              className="font-sans font-medium text-[clamp(12px,1.35vw,24px)] leading-[1.05]"
+            >
+              <p>
+                An exploration of
+                <br />
+                Light and atmosphere
+              </p>
+            </FadeItem>
+          </div>
+
+          {/* DESKTOP NAVIGATION */}
+
+          <FadeItem
+            index={3}
+            visible={introReady}
+            className="hidden md:flex items-baseline whitespace-nowrap font-sans font-medium leading-none text-[clamp(12px,1.35vw,24px)] [&_a]:text-inherit! [&_button]:text-inherit! [&_span]:text-inherit! [&_button]:text-[length:inherit]! [&_span]:text-[length:inherit]! [&_button]:font-normal!
+[&_button_span]:font-normal! [&_button]:normal-case!"
+          >
+            {desktopLinks.map((link) => (
+              <DesktopNavLink
+                key={link.href}
+                href={link.href}
+                label={link.label}
+                pathname={pathname}
+              />
+            ))}
+            <CartButton />
+          </FadeItem>
 
           {/* MOBILE CONTROLS */}
 
@@ -584,7 +536,7 @@ md:grid-cols-3 md:gap-x-5              font-sans
                           flex items-center
                           justify-between
                           text-[11vw]
-                          font-medium uppercase
+                          uppercase
                           leading-[0.9]
                           tracking-[0.01em]
                           text-[#eeeeec]
@@ -592,7 +544,7 @@ md:grid-cols-3 md:gap-x-5              font-sans
                           duration-500
                           ease-[cubic-bezier(0.16,1,0.3,1)]
                           hover:opacity-100
-                          ${isActive ? "opacity-100" : "opacity-35"}
+                          ${isActive ? "font-semibold opacity-100" : "font-normal opacity-70"}
                         `}
                       >
                         <span>{link.label}</span>

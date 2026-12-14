@@ -182,44 +182,6 @@ export default function Footer() {
       LARGE BRAND TITLE
       ========================================= */}
 
-      <div
-        className="
-          px-4
-          pb-2
-          md:px-[1.5vw]
-          md:pb-[0vw]
-        "
-      >
-        <Link
-          href="/"
-          aria-label="Calero home"
-          className="
-            inline-flex w-fit items-start
-            font-display font-bold
-            uppercase
-            text-[8.5vw]
-            leading-none
-            tracking-normal
-            md:text-[6vw]
-          "
-        >
-          <span>CALERO</span>
-
-          <span
-            aria-hidden="true"
-            className="
-              ml-[0.12em]
-              font-sans font-semibold
-              text-[0.3em]
-              leading-none
-              tracking-normal
-            "
-          >
-            TM
-          </span>
-        </Link>
-      </div>
-
       {/* =========================================
       MAIN FOOTER
       ========================================= */}
