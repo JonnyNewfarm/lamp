@@ -39,11 +39,11 @@ function CollectionLink({ enabled }: { enabled: boolean }) {
         group
         inline-flex items-center gap-[0.35em]
         h-[clamp(32px,8vw,56px)] w-[43.5vw]
-        justify-between bg-[#fbfbf9] px-[1.6vw] text-[#161310]
+        justify-between bg-[#E7E7DF] px-[1.6vw] text-[#161310]
         md:h-[clamp(32px,3vw,64px)] md:w-[15vw]
         md:px-[0.55vw]
         whitespace-nowrap
-        font-sans font-normal
+        font-sans font-medium
         leading-none
         tracking-normal
       "
@@ -399,7 +399,7 @@ export default function CaleroHero() {
 
       {/* DESKTOP — COLLECTION / YEAR */}
 
-      <div className="absolute bottom-[2%] left-[1%] z-40 hidden overflow-hidden md:block">
+      <div className="absolute bottom-[3%] left-[1%] z-40 hidden overflow-hidden md:block">
         <motion.div
           initial={false}
           animate={reveal}

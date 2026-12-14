@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
+import { LayoutGroup, motion } from "framer-motion";
 import type { Category } from "@/prisma/generated/prisma/client";
 
 type ShopFiltersProps = {
@@ -14,6 +21,16 @@ type ShopFiltersProps = {
 };
 
 const VISIBLE_COLOR_COUNT = 6;
+
+type FilterContextValue = {
+  hoveredHref: string | null;
+  setHoveredHref: (href: string | null) => void;
+};
+
+const FilterContext = createContext<FilterContextValue>({
+  hoveredHref: null,
+  setHoveredHref: () => {},
+});
 
 export default function ShopFilters({
   categories,
@@ -220,8 +237,12 @@ function FilterGroup({
   children,
 }: {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
+  const id = useId();
+
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+
   return (
     <div
       className="
@@ -243,7 +264,24 @@ function FilterGroup({
         {title}
       </h2>
 
-      <div className="space-y-3">{children}</div>
+      <LayoutGroup id={id}>
+        <FilterContext.Provider value={{ hoveredHref, setHoveredHref }}>
+          <div
+            onMouseLeave={() => setHoveredHref(null)}
+            onMouseOver={(event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest("button")
+              ) {
+                setHoveredHref(null);
+              }
+            }}
+            className="space-y-3"
+          >
+            {children}
+          </div>
+        </FilterContext.Provider>
+      </LayoutGroup>
     </div>
   );
 }
@@ -255,16 +293,21 @@ function FilterLink({
 }: {
   href: string;
   active?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
+  const { hoveredHref, setHoveredHref } = useContext(FilterContext);
+
+  const showDot = hoveredHref !== null ? hoveredHref === href : active;
+
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
+      onMouseEnter={() => setHoveredHref(href)}
+      onFocus={() => setHoveredHref(href)}
+      onBlur={() => setHoveredHref(null)}
       className={`
-        group
-        flex items-center justify-between
-        gap-3
+flex w-fit items-center justify-start        gap-2
         text-[16px]
         leading-[1.2]
         tracking-[-0.015em]
@@ -279,14 +322,21 @@ function FilterLink({
     >
       <span>{children}</span>
 
-      <span
-        aria-hidden="true"
-        className={`
-          h-px shrink-0
-          transition-all duration-500
-          ${active ? "w-7 bg-[#1a1817]" : "w-0 bg-[#1a1817]/60 group-hover:w-5"}
-        `}
-      />
+      <span aria-hidden="true" className="relative h-[6px] w-[6px] shrink-0">
+        {showDot && (
+          <motion.span
+            layoutId="filter-dot"
+            initial={false}
+            transition={{
+              layout: {
+                duration: 0.35,
+                ease: [0.16, 1, 0.3, 1],
+              },
+            }}
+            className="absolute inset-0 rounded-full bg-[#1a1817]"
+          />
+        )}
+      </span>
     </Link>
   );
 }
