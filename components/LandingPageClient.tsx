@@ -148,8 +148,7 @@ export default function CaleroHero() {
       clearTimers();
       setPhase("playing");
 
-      schedule(() => setIntroStage("navigation"), skip ? 100 : 1100);
-
+      schedule(() => setIntroStage("navigation"), skip ? 100 : 850);
       schedule(finish, skip ? 1300 : 2400);
     }
 
