@@ -37,6 +37,7 @@ function CollectionLink({ enabled }: { enabled: boolean }) {
       }}
       className="
         group
+        rounded-[2px]
         inline-flex items-center gap-[0.35em]
         h-[clamp(32px,8vw,56px)] w-[43.5vw]
         justify-between bg-[#E7E7DF] px-[1.6vw] text-[#161310]
@@ -260,23 +261,16 @@ export default function CaleroHero() {
     "
         >
           <motion.div
-            initial={{ opacity: 0, y: 0 }}
+            initial={{ opacity: 0 }}
             animate={{
               opacity: introStarted ? 0 : 1,
-              y: introStarted ? 80 : 0,
             }}
             transition={{
-              opacity: {
-                duration: introStarted ? 0.95 : 0.8,
-                ease: "easeInOut",
-              },
-              y: {
-                duration: 1.35,
-                ease: backgroundEase,
-              },
+              duration: introStarted ? 0.65 : 0.8,
+              ease,
             }}
             className="
-    font-display font-medium
+    font-medium
     whitespace-nowrap
     text-[24px] md:text-[42px]
     leading-none tracking-normal

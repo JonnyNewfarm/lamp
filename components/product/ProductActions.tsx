@@ -18,7 +18,7 @@ export default function ProductActions({
         className="
           min-h-16
           cursor-pointer
-          rounded-[4px]
+          rounded-[2px]
           border
           border-[#1a1817]
           bg-[#1a1817]
@@ -45,7 +45,7 @@ export default function ProductActions({
         className="
           min-h-16
           cursor-pointer
-          rounded-[4px]
+          rounded-[2px]
           border
           border-[#1a1817]/25
           px-6

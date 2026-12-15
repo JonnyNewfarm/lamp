@@ -111,11 +111,14 @@ export default function CartDrawer() {
     }
   }
 
+  const formattedSubtotal = formatPrice(subtotal, items[0]?.currency || "usd");
+
   return (
     <AnimatePresence>
       {isOpen && (
         <>
           {/* OVERLAY */}
+
           <motion.button
             type="button"
             aria-label="Close cart"
@@ -139,6 +142,7 @@ export default function CartDrawer() {
           />
 
           {/* DRAWER */}
+
           <motion.aside
             role="dialog"
             aria-modal="true"
@@ -159,7 +163,7 @@ export default function CartDrawer() {
               flex
               h-dvh
               w-full
-              max-w-[560px]
+              max-w-[600px]
               flex-col
               overflow-hidden
               bg-[#0c0b0a]
@@ -168,33 +172,33 @@ export default function CartDrawer() {
             "
           >
             {/* HEADER */}
+
             <header
               className="
                 flex
                 shrink-0
-                items-start
+                items-center
                 justify-between
+                border-b
+                border-[#eeeeec]/15
                 px-5
-                pb-8
-                pt-7
-                sm:px-9
-                sm:pb-12
-                sm:pt-9
+                py-5
+
+                sm:px-6
+                sm:py-6
               "
             >
               <h2
                 className="
-                  text-[28px]
+                  text-[22px]
                   font-medium
                   leading-none
-                  tracking-[-0.01em]
-                  sm:text-[22px]
+                  tracking-[-0.025em]
+
+                  sm:text-[24px]
                 "
               >
-                Cart
-                <span className="ml-2 text-[#eeeeec]/45">
-                  ({totalQuantity})
-                </span>
+                Shopping cart ({totalQuantity})
               </h2>
 
               <button
@@ -202,11 +206,12 @@ export default function CartDrawer() {
                 onClick={closeCart}
                 aria-label="Close cart"
                 className="
+                  flex
+                  h-7
+                  w-7
                   cursor-pointer
-                  text-[14px]
-                  font-medium
-                  leading-none
-                  text-[#eeeeec]
+                  items-center
+                  justify-center
                   transition-opacity
                   duration-300
                   hover:opacity-50
@@ -214,12 +219,26 @@ export default function CartDrawer() {
                   focus-visible:outline-offset-4
                 "
               >
-                Close
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M6 6L18 18M18 6L6 18"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             </header>
 
             {items.length === 0 ? (
               /* EMPTY CART */
+
               <motion.div
                 variants={contentVariants}
                 initial="closed"
@@ -234,81 +253,47 @@ export default function CartDrawer() {
                   min-h-0
                   flex-1
                   flex-col
-                  justify-between
+                  items-center
+                  justify-center
+                  gap-4
                   px-5
-                  pb-[max(28px,env(safe-area-inset-bottom))]
-                  pt-16
-                  sm:px-9
-                  sm:pb-9
-                  sm:pt-24
+                  text-center
                 "
               >
-                <div>
-                  <h3
-                    className="
-                      text-[clamp(32px,2.5vw,48px)]
-                      font-bold
-                      font-display
-                      uppercase
-                      leading-[1.05]
-                      tracking-[-0.01em]
-                    "
-                  >
-                    Your cart is empty.
-                  </h3>
+                <h3
+                  className="
+                    text-[22px]
+                    font-medium
+                    leading-[1.15]
+                    tracking-[-0.025em]
 
-                  <p
-                    className="
-                      mt-5
-                      max-w-[500px]
-                      text-[27px]
-                      md:text-[30px]
-                      font-normal
-                      leading-[1.6]
-                      text-[#eeeeec]/80
-                    "
-                  >
-                    Explore the collection and discover lighting made for
-                    quieter, more considered spaces.
-                  </p>
-                </div>
+                    sm:text-[26px]
+                  "
+                >
+                  Your cart is empty.
+                </h3>
 
                 <Link
                   href="/shop"
                   onClick={closeCart}
                   className="
-                    group
-                    inline-flex
                     w-fit
-                    items-center
-                    gap-3
-                    text-[17px]
+                    text-[15px]
                     font-medium
-                    tracking-[-0.025em]
+                    underline
+                    underline-offset-4
                     transition-opacity
                     duration-300
-                    hover:opacity-60
+                    hover:opacity-50
                   "
                 >
                   Explore collection
-                  <span
-                    aria-hidden="true"
-                    className="
-                      inline-block
-                      transition-transform
-                      duration-500
-                      ease-[cubic-bezier(0.16,1,0.3,1)]
-                      group-hover:translate-x-1
-                      group-hover:-translate-y-1
-                    "
-                  >
-                    ↗
-                  </span>
                 </Link>
               </motion.div>
             ) : (
               <>
                 {/* CART ITEMS */}
+
                 <motion.div
                   variants={contentVariants}
                   initial="closed"
@@ -324,11 +309,13 @@ export default function CartDrawer() {
                     overflow-y-auto
                     overscroll-contain
                     px-5
-                    pb-10
-                    sm:px-9
+                    py-6
+
+                    sm:px-6
+                    sm:py-7
                   "
                 >
-                  <div className="flex flex-col gap-9">
+                  <div className="flex flex-col gap-7">
                     {items.map((item) => {
                       const variantLabel = getCartItemVariantLabel(item);
 
@@ -339,14 +326,16 @@ export default function CartDrawer() {
                           key={item.variantId}
                           className="
                             grid
-                            grid-cols-[105px_minmax(0,1fr)]
+                            grid-cols-[85px_minmax(0,1fr)]
                             items-start
                             gap-4
-                            sm:grid-cols-[138px_minmax(0,1fr)]
+
+                            sm:grid-cols-[110px_minmax(0,1fr)]
                             sm:gap-6
                           "
                         >
                           {/* PRODUCT IMAGE */}
+
                           <Link
                             href={`/products/${item.slug}`}
                             onClick={closeCart}
@@ -354,7 +343,7 @@ export default function CartDrawer() {
                               group
                               relative
                               block
-                              aspect-[4/5]
+                              aspect-square
                               w-full
                               overflow-hidden
                               bg-[#292724]
@@ -365,7 +354,7 @@ export default function CartDrawer() {
                                 src={item.image}
                                 alt={item.title}
                                 fill
-                                sizes="(max-width: 640px) 105px, 138px"
+                                sizes="(max-width: 640px) 85px, 110px"
                                 className="
                                   object-cover
                                   transition-transform
@@ -391,78 +380,98 @@ export default function CartDrawer() {
                           </Link>
 
                           {/* PRODUCT INFORMATION */}
+
                           <div
                             className="
                               flex
-                              min-h-[131px]
                               min-w-0
                               flex-col
-                              sm:min-h-[172px]
+                              gap-4
+                              pt-[2px]
                             "
                           >
-                            <div>
-                              <Link
-                                href={`/products/${item.slug}`}
-                                onClick={closeCart}
-                                className="
-                                  block
-                                  max-w-[310px]
-                                  text-[17px]
-                                  font-medium
-                                  leading-[1.15]
-                                  tracking-[-0.035em]
-                                  transition-opacity
-                                  duration-300
-                                  hover:opacity-55
-                                  sm:text-[20px]
-                                "
-                              >
-                                {item.title}
-                              </Link>
+                            {/* TITLE / PRICE */}
 
-                              {variantLabel && (
-                                <p
+                            <div
+                              className="
+                                flex
+                                items-start
+                                justify-between
+                                gap-3
+                              "
+                            >
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/products/${item.slug}`}
+                                  onClick={closeCart}
                                   className="
-                                    mt-2
-                                    text-[12px]
-                                    capitalize
-                                    text-[#eeeeec]/50
-                                    sm:text-[13px]
+                                    block
+                                    text-[16px]
+                                    font-medium
+                                    leading-[1.2]
+                                    tracking-[-0.025em]
+                                    transition-opacity
+                                    duration-300
+                                    hover:opacity-55
+
+                                    sm:text-[19px]
                                   "
                                 >
-                                  {variantLabel}
-                                </p>
-                              )}
+                                  {item.title}
+                                </Link>
 
-                              <p
+                                {variantLabel && (
+                                  <p
+                                    className="
+                                      mt-1.5
+                                      text-[13px]
+                                      capitalize
+                                      leading-[1.2]
+                                      text-[#eeeeec]/50
+
+                                      sm:text-[14px]
+                                    "
+                                  >
+                                    {variantLabel}
+                                  </p>
+                                )}
+                              </div>
+
+                              <span
                                 className="
-                                  mt-3
-                                  text-[14px]
+                                  shrink-0
+                                  whitespace-nowrap
+                                  text-[15px]
                                   font-medium
-                                  tracking-[-0.02em]
-                                  sm:text-[15px]
+                                  leading-[1.2]
+                                  tracking-[-0.025em]
+
+                                  sm:text-[18px]
                                 "
                               >
                                 {formatPrice(item.price, item.currency)}
-                              </p>
+                              </span>
                             </div>
 
                             {/* QUANTITY / REMOVE */}
+
                             <div
                               className="
-                                mt-auto
                                 flex
-                                items-end
+                                flex-wrap
+                                items-center
                                 justify-between
                                 gap-3
-                                pt-5
                               "
                             >
                               <div
                                 className="
-                                  flex
-                                  h-10
+                                  inline-flex
+                                  h-8
+                                  w-fit
                                   items-center
+                                  border
+                                  border-[#eeeeec]/25
                                 "
                               >
                                 <button
@@ -476,16 +485,16 @@ export default function CartDrawer() {
                                   }
                                   className="
                                     flex
-                                    h-10
-                                    w-10
+                                    h-full
+                                    w-7
                                     cursor-pointer
                                     items-center
                                     justify-center
-                                    text-[18px]
+                                    text-[15px]
                                     font-normal
                                     transition-colors
                                     duration-300
-                                    hover:bg-[#1c1b18]
+                                    hover:bg-white/10
                                   "
                                 >
                                   −
@@ -494,12 +503,16 @@ export default function CartDrawer() {
                                 <span
                                   className="
                                     flex
-                                    h-10
+                                    h-full
                                     min-w-8
                                     items-center
                                     justify-center
+                                    border-x
+                                    border-[#eeeeec]/25
+                                    px-2
                                     text-[13px]
                                     font-medium
+                                    tabular-nums
                                   "
                                 >
                                   {item.quantity}
@@ -517,16 +530,16 @@ export default function CartDrawer() {
                                   }
                                   className="
                                     flex
-                                    h-10
-                                    w-10
+                                    h-full
+                                    w-7
                                     cursor-pointer
                                     items-center
                                     justify-center
-                                    text-[18px]
+                                    text-[15px]
                                     font-normal
                                     transition-colors
                                     duration-300
-                                    hover:bg-[#1c1b18]
+                                    hover:bg-white/10
                                     disabled:cursor-not-allowed
                                     disabled:opacity-25
                                     disabled:hover:bg-transparent
@@ -541,13 +554,16 @@ export default function CartDrawer() {
                                 onClick={() => removeItem(item.variantId)}
                                 className="
                                   cursor-pointer
-                                  pb-3
-                                  text-[12px]
+                                  text-[13px]
                                   font-normal
-                                  text-[#eeeeec]/45
+                                  text-[#eeeeec]/50
+                                  underline
+                                  underline-offset-4
                                   transition-colors
                                   duration-300
                                   hover:text-[#eeeeec]
+
+                                  sm:text-[14px]
                                 "
                               >
                                 Remove
@@ -557,11 +573,10 @@ export default function CartDrawer() {
                             {reachedStockLimit && item.stock > 0 && (
                               <p
                                 className="
-                                  mt-3
-                                  text-[11px]
-                                  leading-[1.4]
-                                  text-[#eeeeec]/40
-                                "
+                                    text-[11px]
+                                    leading-[1.4]
+                                    text-[#eeeeec]/40
+                                  "
                               >
                                 Maximum available quantity reached.
                               </p>
@@ -574,6 +589,7 @@ export default function CartDrawer() {
                 </motion.div>
 
                 {/* FOOTER */}
+
                 <motion.footer
                   variants={contentVariants}
                   initial="closed"
@@ -585,59 +601,41 @@ export default function CartDrawer() {
                   }}
                   className="
                     shrink-0
-bg-[#0c0b0a]                    px-5
-                    pb-[max(24px,env(safe-area-inset-bottom))]
-                    pt-6
-                    sm:px-9
-                    sm:pb-9
-                    sm:pt-8
+                    border-t
+                    border-[#eeeeec]/15
+                    bg-[#0c0b0a]
+                    px-5
+                    pb-[max(20px,env(safe-area-inset-bottom))]
+                    pt-5
+
+                    sm:px-6
+                    sm:pb-[max(24px,env(safe-area-inset-bottom))]
+                    sm:pt-6
                   "
                 >
-                  {/* SUBTOTAL */}
+                  {/* SHIPPING */}
+
                   <div
                     className="
                       flex
                       items-baseline
                       justify-between
                       gap-4
+                      text-[14px]
+                      font-normal
+                      text-[#eeeeec]/60
                     "
                   >
-                    <span
-                      className="
-                        text-[18px]
-                        font-medium
-                        tracking-[-0.03em]
-                      "
-                    >
-                      Subtotal
-                    </span>
+                    <span>Shipping</span>
 
-                    <span
-                      className="
-                        text-[24px]
-                        font-medium
-                        tracking-[-0.04em]
-                      "
-                    >
-                      {formatPrice(subtotal, items[0]?.currency || "usd")}
-                    </span>
+                    <span>Calculated at checkout</span>
                   </div>
-
-                  <p
-                    className="
-                      mt-1
-                      text-[12px]
-                      text-[#eeeeec]/45
-                    "
-                  >
-                    Shipping calculated at checkout
-                  </p>
 
                   {error && (
                     <p
                       role="alert"
                       className="
-                        mt-5
+                        mt-4
                         text-[13px]
                         leading-[1.5]
                         text-red-300
@@ -648,56 +646,42 @@ bg-[#0c0b0a]                    px-5
                   )}
 
                   {/* CHECKOUT */}
+
                   <button
                     type="button"
                     onClick={handleCheckout}
                     disabled={loading}
                     className="
-                      group
-                      mt-7
+                      mt-5
                       flex
-                      min-h-[60px]
+                      min-h-[58px]
                       w-full
                       cursor-pointer
                       items-center
-                      justify-between
-                      gap-4
+                      justify-center
                       bg-[#eeeeec]
-                      px-5
-                      text-[#1a1817]
+                      px-4
+                      py-4
+                      text-center
+                      text-[16px]
+                      rounded-[2px]
+                      font-medium
+                      leading-[1.2]
+                      tracking-[-0.025em]
+                      text-[#161310]
                       transition-colors
                       duration-300
                       hover:bg-[#d8d7d4]
                       disabled:cursor-not-allowed
                       disabled:opacity-40
-                      sm:px-6
+
+                      sm:min-h-[64px]
+                      sm:text-[18px]
                     "
                   >
-                    <span
-                      className="
-                        text-[17px]
-                        font-medium
-                        tracking-[-0.025em]
-                      "
-                    >
-                      {loading
-                        ? "Starting checkout..."
-                        : "Continue to checkout"}
-                    </span>
-
-                    <span
-                      aria-hidden="true"
-                      className="
-                        text-[21px]
-                        transition-transform
-                        duration-500
-                        ease-[cubic-bezier(0.16,1,0.3,1)]
-                        group-hover:translate-x-1
-                        group-hover:-translate-y-1
-                      "
-                    >
-                      ↗
-                    </span>
+                    {loading
+                      ? "Starting checkout..."
+                      : `Proceed to checkout — ${formattedSubtotal}`}
                   </button>
                 </motion.footer>
               </>
