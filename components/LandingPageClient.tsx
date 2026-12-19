@@ -388,7 +388,7 @@ text-[clamp(22px,3.3vw,66px)]          "
             text-right font-sans font-medium uppercase leading-[0.98]
 text-[clamp(22px,3.3vw,66px)]          "
         >
-          <span className="block overflow-hidden">
+          <span className="relative -top-[0.06em] block overflow-hidden">
             <motion.span
               initial={false}
               animate={reveal}
