@@ -1,5 +1,3 @@
-import TextReveal from "@/components/TextReveal";
-
 export default function CollectionIntro() {
   return (
     <section
@@ -19,11 +17,9 @@ export default function CollectionIntro() {
           text-[clamp(24px,6.5vw,34px)]
           leading-[0.95]
           tracking-[-0.035em]
-
           indent-[20%]
-          md:w-[94%]
           md:text-[3.3vw]
-          md:indent-[39%]
+          md:indent-[36.7%]
         "
       >
         A quiet collection built around warm materials, soft silhouettes and

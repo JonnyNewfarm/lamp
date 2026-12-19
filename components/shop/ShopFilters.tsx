@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useId,
-  useState,
-  type ReactNode,
-} from "react";
+import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { LayoutGroup, motion } from "framer-motion";
 import type { Category } from "@/prisma/generated/prisma/client";
@@ -21,16 +15,6 @@ type ShopFiltersProps = {
 };
 
 const VISIBLE_COLOR_COUNT = 6;
-
-type FilterContextValue = {
-  hoveredHref: string | null;
-  setHoveredHref: (href: string | null) => void;
-};
-
-const FilterContext = createContext<FilterContextValue>({
-  hoveredHref: null,
-  setHoveredHref: () => {},
-});
 
 export default function ShopFilters({
   categories,
@@ -241,8 +225,6 @@ function FilterGroup({
 }) {
   const id = useId();
 
-  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
-
   return (
     <div
       className="
@@ -265,22 +247,7 @@ function FilterGroup({
       </h2>
 
       <LayoutGroup id={id}>
-        <FilterContext.Provider value={{ hoveredHref, setHoveredHref }}>
-          <div
-            onMouseLeave={() => setHoveredHref(null)}
-            onMouseOver={(event) => {
-              if (
-                event.target instanceof Element &&
-                event.target.closest("button")
-              ) {
-                setHoveredHref(null);
-              }
-            }}
-            className="space-y-3"
-          >
-            {children}
-          </div>
-        </FilterContext.Provider>
+        <div className="space-y-3">{children}</div>
       </LayoutGroup>
     </div>
   );
@@ -295,19 +262,12 @@ function FilterLink({
   active?: boolean;
   children: ReactNode;
 }) {
-  const { hoveredHref, setHoveredHref } = useContext(FilterContext);
-
-  const showDot = hoveredHref !== null ? hoveredHref === href : active;
-
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      onMouseEnter={() => setHoveredHref(href)}
-      onFocus={() => setHoveredHref(href)}
-      onBlur={() => setHoveredHref(null)}
       className={`
-flex w-fit items-center justify-start        gap-2
+        flex w-fit items-center justify-start gap-2
         text-[16px]
         leading-[1.2]
         tracking-[-0.015em]
@@ -323,7 +283,7 @@ flex w-fit items-center justify-start        gap-2
       <span>{children}</span>
 
       <span aria-hidden="true" className="relative h-[6px] w-[6px] shrink-0">
-        {showDot && (
+        {active && (
           <motion.span
             layoutId="filter-dot"
             initial={false}

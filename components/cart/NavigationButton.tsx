@@ -24,11 +24,6 @@ export default function NavigationButton({
         whitespace-nowrap
         font-normal
         leading-none
-        opacity-70
-        transition-opacity
-        duration-300
-        hover:opacity-100
-        focus-visible:opacity-100
       "
     >
       {children}

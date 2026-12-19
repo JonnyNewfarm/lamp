@@ -37,6 +37,7 @@ const NAVBAR_TOP_THRESHOLD = 40;
 const desktopLinks = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
+  { href: "/contact", label: "Contact" },
 ];
 
 const mobileLinks = [
@@ -94,10 +95,12 @@ function DesktopNavLink({
   href,
   label,
   pathname,
+  showComma,
 }: {
   href: string;
   label: string;
   pathname: string;
+  showComma: boolean;
 }) {
   const isActive = isActiveRoute(pathname, href);
 
@@ -115,9 +118,11 @@ function DesktopNavLink({
       `}
     >
       {label}
-      <span aria-hidden="true" className="mr-[0.22em]">
-        ,
-      </span>
+      {showComma && (
+        <span aria-hidden="true" className="mr-[0.22em]">
+          ,
+        </span>
+      )}
     </Link>
   );
 }
@@ -386,46 +391,63 @@ export default function Navbar() {
 
           {/* EDITORIAL TEXT */}
 
-          <div className="absolute left-[17.85%] top-0 hidden md:block">
+          <div className="absolute left-[16.9%] top-0 hidden md:block">
             <FadeItem
               index={1}
               visible={introReady}
-              className="font-sans font-medium text-[clamp(12px,1.35vw,24px)] leading-none"
-            >
-              Objects of light
-            </FadeItem>
-          </div>
-
-          <div className="absolute left-[50.82%] top-0 hidden md:block">
-            <FadeItem
-              index={2}
-              visible={introReady}
               className="font-sans font-medium text-[clamp(12px,1.35vw,24px)] leading-[1.05]"
             >
-              <p>
-                An exploration of
-                <br />
-                Light and atmosphere
+              <p className="lg:whitespace-nowrap">
+                An exploration of light and atmosphere
               </p>
             </FadeItem>
           </div>
 
-          {/* DESKTOP NAVIGATION */}
+          {/* DESKTOP NAVIGATION — aligned to the hero title column */}
+
+          <div
+            className="
+              pointer-events-none absolute right-0 top-0 hidden
+              w-[10.73em] text-[clamp(22px,3.5vw,70px)] md:block
+            "
+          >
+            <FadeItem
+              index={2}
+              visible={introReady}
+              className="
+                pointer-events-auto flex w-fit items-baseline whitespace-nowrap
+                font-sans font-medium leading-none
+                text-[clamp(12px,1.35vw,24px)]
+                [&_a]:text-inherit! [&_span]:text-inherit!
+              "
+            >
+              {desktopLinks.map((link, index) => (
+                <DesktopNavLink
+                  key={link.href}
+                  href={link.href}
+                  label={link.label}
+                  pathname={pathname}
+                  showComma={index < desktopLinks.length - 1}
+                />
+              ))}
+            </FadeItem>
+          </div>
+
+          {/* DESKTOP CART — separate, at the right edge */}
 
           <FadeItem
             index={3}
             visible={introReady}
-            className="hidden md:flex items-baseline whitespace-nowrap font-sans font-medium leading-none text-[clamp(12px,1.35vw,24px)] [&_a]:text-inherit! [&_button]:text-inherit! [&_span]:text-inherit! [&_button]:text-[length:inherit]! [&_span]:text-[length:inherit]! [&_button]:font-normal!
-[&_button_span]:font-normal! [&_button]:normal-case!"
+            className="
+              hidden md:flex items-baseline whitespace-nowrap
+              font-sans font-medium leading-none
+              text-[clamp(12px,1.35vw,24px)]
+              [&_a]:text-inherit! [&_button]:text-inherit! [&_span]:text-inherit!
+              [&_button]:text-[length:inherit]! [&_span]:text-[length:inherit]!
+              [&_button]:font-normal! [&_button_span]:font-normal!
+              [&_button]:normal-case!
+            "
           >
-            {desktopLinks.map((link) => (
-              <DesktopNavLink
-                key={link.href}
-                href={link.href}
-                label={link.label}
-                pathname={pathname}
-              />
-            ))}
             <CartButton />
           </FadeItem>
 
@@ -520,7 +542,7 @@ export default function Navbar() {
             }}
             className="
               fixed inset-0 z-[60]
-              bg-[#1a1817]
+              bg-[#100f0f]
               text-[#eeeeec]
               md:hidden
             "
@@ -578,15 +600,6 @@ export default function Navbar() {
                         `}
                       >
                         <span>{link.label}</span>
-
-                        <span
-                          className="
-                            text-sm font-semibold
-                            tracking-normal
-                          "
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
                       </Link>
                     </motion.div>
                   );

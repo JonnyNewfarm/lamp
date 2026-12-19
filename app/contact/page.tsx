@@ -404,8 +404,7 @@ export default function ContactPage() {
           <section
             className="
               mt-24
-              border-t
-              border-[#1a1817]/15
+            
               pt-10
               md:mt-36
               md:pt-14

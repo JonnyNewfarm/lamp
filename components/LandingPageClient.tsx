@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useHeroIntro } from "./HeroIntroContext";
 
 const ease = [0.16, 1, 0.3, 1] as const;
-const backgroundEase = [0.76, 0, 0.24, 1] as const;
+const backgroundEase = [0.55, 0.05, 0.35, 1] as const;
 
 const MIN_LOADING_TIME = 1350;
 const MAX_LOADING_TIME = 10000;
@@ -260,24 +260,32 @@ export default function CaleroHero() {
       text-white
     "
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: introStarted ? 0 : 1,
-            }}
-            transition={{
-              duration: introStarted ? 0.65 : 0.8,
-              ease,
-            }}
+          <div
             className="
-    font-medium
-    whitespace-nowrap
-    text-[24px] md:text-[42px]
-    leading-none tracking-normal
-  "
+              whitespace-nowrap font-medium leading-none tracking-normal
+              text-[24px] md:text-[42px]
+            "
           >
-            Calm by Design
-          </motion.div>
+            <span className="sr-only">Calm by Design</span>
+            <span aria-hidden="true" className="inline-flex">
+              {Array.from("Calm by Design").map((letter, index) => (
+                <span key={index} className="inline-block overflow-hidden">
+                  <motion.span
+                    initial={{ y: "115%" }}
+                    animate={{ y: introStarted ? "-115%" : "0%" }}
+                    transition={{
+                      duration: introStarted ? 0.45 : 0.7,
+                      delay: index * (introStarted ? 0.018 : 0.035),
+                      ease,
+                    }}
+                    className="block pb-[0.12em]"
+                  >
+                    {letter === " " ? "\u00a0" : letter}
+                  </motion.span>
+                </span>
+              ))}
+            </span>
+          </div>
 
           <motion.div
             role="status"
@@ -315,7 +323,7 @@ export default function CaleroHero() {
           y: skipPreloader || introStarted ? "0%" : "100%",
         }}
         transition={{
-          duration: reducedMotion || skipPreloader ? 0 : 1.35,
+          duration: reducedMotion || skipPreloader ? 0 : 1.15,
           ease: backgroundEase,
         }}
         className="
@@ -346,33 +354,46 @@ export default function CaleroHero() {
         </picture>
       </motion.div>
 
-      {/* DESKTOP — EDITION / AMBIENT */}
+      {/* DESKTOP — EDITION / TITLE / COLLECTION / META */}
 
       <div
         className="
-          pointer-events-none absolute inset-x-0 top-[43.5%] z-30
-          hidden font-sans font-normal leading-[1.02]
-          text-[clamp(17px,2.15vw,42px)] md:block
+          pointer-events-none absolute inset-x-[1%] top-[42%] bottom-[3%] z-40
+          hidden grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] md:grid
         "
       >
-        <div className="absolute left-[1%] overflow-hidden">
+        {/* Edition — aligned with the last title line */}
+        <div
+          style={{ alignSelf: "last baseline" }}
+          className="
+            col-start-1 row-start-1 overflow-hidden
+            font-sans font-medium uppercase leading-[0.98]
+text-[clamp(22px,3.3vw,66px)]          "
+        >
           <motion.span
             initial={false}
             animate={reveal}
             transition={transition(0)}
-            className="block pb-[0.12em]"
+            className="block pb-[0.08em]"
           >
             Edition 01
           </motion.span>
         </div>
 
-        <h1 className="absolute left-[50.8%] m-0 font-normal">
+        {/* Title */}
+        <h1
+          style={{ alignSelf: "last baseline" }}
+          className="
+            col-start-2 row-start-1 m-0
+            text-right font-sans font-medium uppercase leading-[0.98]
+text-[clamp(22px,3.3vw,66px)]          "
+        >
           <span className="block overflow-hidden">
             <motion.span
               initial={false}
               animate={reveal}
               transition={transition(0.06)}
-              className="block"
+              className="block pb-[0.04em]"
             >
               Ambient
             </motion.span>
@@ -382,57 +403,61 @@ export default function CaleroHero() {
               initial={false}
               animate={reveal}
               transition={transition(0.12)}
-              className="block pb-[0.12em] font-bold"
+              className="block whitespace-nowrap pb-[0.08em] font-display font-bold"
             >
               Interior essentials
             </motion.span>
           </span>
         </h1>
-      </div>
 
-      {/* DESKTOP — COLLECTION / YEAR */}
-
-      <div className="absolute bottom-[3%] left-[1%] z-40 hidden overflow-hidden md:block">
-        <motion.div
-          initial={false}
-          animate={reveal}
-          transition={transition(0.12)}
-          className="text-[clamp(13px,1.5vw,30px)]"
-        >
-          <CollectionLink enabled={introFinished} />
-        </motion.div>
-      </div>
-
-      {/* DESKTOP — BOTTOM LABELS */}
-
-      <div className="pointer-events-none absolute bottom-[2%] left-[50.8%] right-[0.7%] z-40 hidden items-end justify-between font-sans font-normal leading-none text-[clamp(17px,2.15vw,42px)] md:flex">
-        <div className="overflow-hidden">
-          <motion.span
+        {/* Collection */}
+        <div className="col-start-1 row-start-3 self-end justify-self-start overflow-hidden">
+          <motion.div
             initial={false}
             animate={reveal}
-            transition={transition(0.18)}
-            className="block pb-[0.12em]"
+            transition={transition(0.12)}
+            className="text-[clamp(13px,1.5vw,30px)]"
           >
-            Calm by design
-          </motion.span>
+            <CollectionLink enabled={introFinished} />
+          </motion.div>
         </div>
 
-        <div className="overflow-hidden">
-          <motion.span
-            initial={false}
-            animate={reveal}
-            transition={transition(0.24)}
-            className="block pb-[0.12em]"
-          >
-            2026
-          </motion.span>
+        {/* Bottom metadata — same column width as title */}
+        <div
+          className="
+            col-start-2 row-start-3 flex items-baseline justify-between self-end
+            font-sans font-medium leading-none
+            text-[clamp(13px,1.5vw,30px)]
+          "
+        >
+          <div className="overflow-hidden">
+            <motion.span
+              initial={false}
+              animate={reveal}
+              transition={transition(0.18)}
+              className="block pb-px [text-box:trim-end_text]"
+            >
+              Calm by design
+            </motion.span>
+          </div>
+
+          <div className="overflow-hidden">
+            <motion.span
+              initial={false}
+              animate={reveal}
+              transition={transition(0.24)}
+              className="block pb-px [text-box:trim-end_text]"
+            >
+              2026
+            </motion.span>
+          </div>
         </div>
       </div>
 
       {/* MOBILE — AMBIENT */}
 
-      <h1 className="pointer-events-none absolute left-[2.7%] right-[2.7%] top-[39%] z-30 m-0 font-sans font-normal leading-[0.96] text-[clamp(23px,8.2vw,44px)] md:hidden">
-        <span className="block overflow-hidden">
+      <h1 className="pointer-events-none space-y-1 absolute left-[2.7%] right-[2.7%] top-[39%] z-30 m-0 font-sans font-medium leading-[0.96] text-[clamp(23px,8.2vw,44px)] md:hidden">
+        <span className="block overflow-hidden uppercase">
           <motion.span
             initial={false}
             animate={reveal}
@@ -447,7 +472,7 @@ export default function CaleroHero() {
             initial={false}
             animate={reveal}
             transition={transition(0.06)}
-            className="block whitespace-nowrap pb-[0.12em] font-bold"
+            className="block whitespace-nowrap uppercase pb-[0.12em] font-display font-bold"
           >
             Interior essentials
           </motion.span>
