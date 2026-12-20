@@ -40,7 +40,7 @@ function CollectionLink({ enabled }: { enabled: boolean }) {
         rounded-[2px]
         inline-flex items-center gap-[0.35em]
         h-[clamp(32px,8vw,56px)] w-[43.5vw]
-        justify-between bg-[#E7E7DF] px-[1.6vw] text-[#161310]
+        justify-between bg-white px-[1.6vw] text-[#161310]
         md:h-[clamp(32px,3vw,64px)] md:w-[15vw]
         md:px-[0.55vw]
         whitespace-nowrap
@@ -333,11 +333,11 @@ export default function CaleroHero() {
         "
       >
         <picture>
-          <source media="(min-width: 768px)" srcSet="/lampe-bg-24.png" />
+          <source media="(min-width: 768px)" srcSet="/lamp-2.png" />
 
           <Image
             ref={imageRef}
-            src="/lampe-bg-24.png"
+            src="/lamp-3.png"
             alt="Calero lighting collection"
             fill
             sizes="100vw"
@@ -354,64 +354,53 @@ export default function CaleroHero() {
         </picture>
       </motion.div>
 
-      {/* DESKTOP — EDITION / TITLE / COLLECTION / META */}
-
+      {/* DESKTOP — MIDLINE */}
       <div
         className="
-          pointer-events-none absolute inset-x-[1%] top-[42%] bottom-[3%] z-40
-          hidden grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] md:grid
+          pointer-events-none  absolute inset-x-[1%] top-[46%] z-40
+          hidden font-sans font-normal leading-none
+          text-[clamp(18px,2.2vw,50px)] 
         "
       >
-        {/* Edition — aligned with the last title line */}
-        <div
-          style={{ alignSelf: "last baseline" }}
-          className="
-            col-start-1 row-start-1 overflow-hidden
-            font-sans font-medium uppercase leading-[0.98]
-text-[clamp(22px,3.3vw,66px)]          "
-        >
-          <motion.span
-            initial={false}
-            animate={reveal}
-            transition={transition(0)}
-            className="block pb-[0.08em]"
-          >
-            Edition 01
-          </motion.span>
-        </div>
-
-        {/* Title */}
-        <h1
-          style={{ alignSelf: "last baseline" }}
-          className="
-            col-start-2 row-start-1 m-0
-            text-right font-sans font-medium uppercase leading-[0.98]
-text-[clamp(22px,3.3vw,66px)]          "
-        >
-          <span className="relative -top-[0.06em] block overflow-hidden">
-            <motion.span
-              initial={false}
-              animate={reveal}
-              transition={transition(0.06)}
-              className="block pb-[0.04em]"
-            >
-              Ambient
-            </motion.span>
-          </span>
+        <h1 className="m-0 grid w-full grid-cols-[36%_1fr] items-baseline font-normal uppercase">
           <span className="block overflow-hidden">
             <motion.span
               initial={false}
               animate={reveal}
-              transition={transition(0.12)}
-              className="block whitespace-nowrap pb-[0.08em] font-display font-bold"
+              transition={transition(0)}
+              className="block pb-[0.1em]"
+            >
+              New
+            </motion.span>
+          </span>
+
+          <span className="block overflow-hidden">
+            <motion.span
+              initial={false}
+              animate={reveal}
+              transition={transition(0.06)}
+              className="block whitespace-nowrap pb-[0.1em]"
             >
               Interior essentials
             </motion.span>
           </span>
         </h1>
 
-        {/* Collection */}
-        <div className="col-start-1 row-start-3 self-end justify-self-start overflow-hidden">
+        <div className="absolute right-0 top-0 overflow-hidden">
+          <motion.span
+            initial={false}
+            animate={reveal}
+            transition={transition(0.12)}
+            className="block pb-[0.1em]"
+          >
+            2026
+          </motion.span>
+        </div>
+      </div>
+
+      {/* DESKTOP — COLLECTION / BRAND SIGNATURE / EDITION */}
+      <div className="pointer-events-none absolute inset-x-[1%] bottom-[2%] z-40 hidden md:block">
+        <div className="absolute bottom-0 left-0 overflow-hidden">
           <motion.div
             initial={false}
             animate={reveal}
@@ -422,74 +411,117 @@ text-[clamp(22px,3.3vw,66px)]          "
           </motion.div>
         </div>
 
-        {/* Bottom metadata — same column width as title */}
-        <div
-          className="
-            col-start-2 row-start-3 flex items-baseline justify-between self-end
-            font-sans font-medium leading-none
-            text-[clamp(13px,1.5vw,30px)]
-          "
-        >
-          <div className="overflow-hidden">
-            <motion.span
-              initial={false}
-              animate={reveal}
-              transition={transition(0.18)}
-              className="block pb-px [text-box:trim-end_text]"
-            >
-              Calm by design
-            </motion.span>
-          </div>
+        <div className="absolute bottom-0 left-[73.6%] overflow-hidden">
+          <motion.span
+            initial={false}
+            animate={reveal}
+            transition={transition(0.18)}
+            className="
+              block whitespace-nowrap pb-[0.1em]
+              font-sans font-normal leading-none
+              text-[clamp(10px,1.25vw,25px)]
+            "
+          >
+            Calm by design.
+          </motion.span>
+        </div>
 
-          <div className="overflow-hidden">
-            <motion.span
-              initial={false}
-              animate={reveal}
-              transition={transition(0.24)}
-              className="block pb-px [text-box:trim-end_text]"
+        <div className="absolute -bottom-[0.35vw] -right-[1.4vw] overflow-hidden">
+          <motion.div
+            initial={false}
+            animate={reveal}
+            transition={transition(0.24)}
+            className="flex items-baseline gap-[1.2vw] whitespace-nowrap"
+            role="group"
+            aria-label="Edition 1"
+          >
+            <span
+              aria-hidden="true"
+              className="
+                font-sans font-normal leading-none
+                text-[clamp(18px,2.4vw,50px)]
+              "
             >
-              2026
-            </motion.span>
-          </div>
+              Ed.
+            </span>
+            <span
+              aria-hidden="true"
+              className="
+                block font-display font-bold leading-[0.85]
+                text-[clamp(92px,16vw,330px)]
+                [text-box:trim-end_cap_alphabetic]
+              "
+            >
+              1
+            </span>
+          </motion.div>
         </div>
       </div>
 
-      {/* MOBILE — AMBIENT */}
+      {/* MOBILE — INTRO */}
 
-      <h1 className="pointer-events-none space-y-1 absolute left-[2.7%] right-[2.7%] top-[39%] z-30 m-0 font-sans font-medium leading-[0.96] text-[clamp(23px,8.2vw,44px)] md:hidden">
-        <span className="block overflow-hidden uppercase">
-          <motion.span
-            initial={false}
-            animate={reveal}
-            transition={transition(0)}
-            className="block"
-          >
-            Ambient
-          </motion.span>
-        </span>
-        <span className="block overflow-hidden">
-          <motion.span
-            initial={false}
-            animate={reveal}
-            transition={transition(0.06)}
-            className="block whitespace-nowrap uppercase pb-[0.12em] font-display font-bold"
-          >
-            Interior essentials
-          </motion.span>
-        </span>
-      </h1>
-
-      {/* MOBILE — COLLECTION */}
-
-      <div className="absolute bottom-[2.7%] left-[2.7%] z-40 overflow-hidden md:hidden">
-        <motion.div
+      <div
+        className="
+    pointer-events-none absolute
+    left-4 top-[12.2%] z-30
+    w-[65%] overflow-hidden
+    md:hidden
+  "
+      >
+        <motion.h1
           initial={false}
           animate={reveal}
-          transition={transition(0.12)}
-          className="text-[clamp(14px,4.5vw,22px)]"
+          transition={transition(0)}
+          className="
+      m-0 font-sans font-normal
+      text-[clamp(17px,5.5vw,26px)]
+      leading-[1.04]
+      tracking-normal
+    "
         >
-          <CollectionLink enabled={introFinished} />
-        </motion.div>
+          An exploration of light, form and atmosphere through a carefully
+          curated collection of lighting for the spaces we live in every day.
+        </motion.h1>
+      </div>
+
+      {/* MOBILE — COLLECTION / EDITION */}
+
+      <div className="pointer-events-none absolute inset-x-[2.7%] bottom-[max(0.5%,env(safe-area-inset-bottom))] z-40 flex items-end justify-between md:hidden">
+        <div className="mb-3 overflow-hidden">
+          {" "}
+          <motion.div
+            initial={false}
+            animate={reveal}
+            transition={transition(0.12)}
+            className="text-[clamp(14px,4.5vw,22px)]"
+          >
+            <CollectionLink enabled={introFinished} />
+          </motion.div>
+        </div>
+
+        <div className="mb-2 overflow-hidden">
+          <motion.div
+            initial={false}
+            animate={reveal}
+            transition={transition(0.24)}
+            className="flex items-baseline gap-[2vw] whitespace-nowrap"
+            role="group"
+            aria-label="Edition 1"
+          >
+            <span
+              aria-hidden="true"
+              className="font-sans font-normal leading-none text-[clamp(16px,4.5vw,22px)]"
+            >
+              Ed.
+            </span>
+            <span
+              aria-hidden="true"
+              className="block font-display font-extrabold leading-[0.85] text-[clamp(72px,25vw,144px)] [text-box:trim-end_cap_alphabetic]"
+            >
+              1
+            </span>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

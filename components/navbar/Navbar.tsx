@@ -299,9 +299,7 @@ export default function Navbar() {
   }, [isMenuOpen]);
 
   const navbarTextColor =
-    isMenuOpen || (pathname === "/" && isOverHero)
-      ? "text-white"
-      : "text-[#1a1817]";
+    isMenuOpen || (pathname === "/" && isOverHero) ? "#ffffff" : "#1a1817";
 
   return (
     <>
@@ -310,10 +308,12 @@ export default function Navbar() {
         initial={{
           opacity: 0,
           y: -12,
+          color: navbarTextColor,
         }}
         animate={{
           opacity: introReady ? 1 : 0,
           y: showNavbar ? 0 : "-120%",
+          color: navbarTextColor,
         }}
         transition={{
           opacity: {
@@ -325,6 +325,10 @@ export default function Navbar() {
             duration: 0.55,
             ease: NAVIGATION_EASE,
           },
+          color: {
+            duration: reducedMotion ? 0 : 0.55,
+            ease: [0.4, 0, 0.2, 1],
+          },
         }}
         style={{
           pointerEvents: introReady && showNavbar ? "auto" : "none",
@@ -335,19 +339,16 @@ export default function Navbar() {
           w-full
           px-4 py-5
           font-sans
-          transition-colors duration-300
           md:px-[1%]
           md:py-[1.2vw]
-          ${navbarTextColor}
         `}
       >
         <nav
           aria-label="Main navigation"
           className="
-            flex w-full
-            items-start
-            justify-between
-            md:relative md:flex
+            relative flex w-full items-center justify-between
+            md:grid md:grid-cols-[16.65%_19.35%_37.6%_minmax(0,1fr)_auto]
+            md:items-baseline
           "
         >
           {/* LOGO */}
@@ -360,18 +361,18 @@ export default function Navbar() {
                 inline-flex
                 items-start
                 whitespace-nowrap
-                font-display md:font-sans
-                font-medium
-                uppercase
+                font-display
+                font-bold
+                normal-case
                 leading-none
                 tracking-normal
-                text-[26px]
+                text-[22px]
                 md:text-[clamp(13px,1.45vw,26px)]
                 text-inherit!
               "
               style={{ color: "inherit" }}
             >
-              <span>CALERO</span>
+              <span>Calero</span>
 
               <span
                 aria-hidden="true"
@@ -389,35 +390,51 @@ export default function Navbar() {
             </Link>
           </FadeItem>
 
-          {/* EDITORIAL TEXT */}
-
-          <div className="absolute left-[16.9%] top-0 hidden md:block">
-            <FadeItem
-              index={1}
-              visible={introReady}
-              className="font-sans font-medium text-[clamp(12px,1.35vw,24px)] leading-[1.05]"
-            >
-              <p className="lg:whitespace-nowrap">
-                An exploration of light and atmosphere
-              </p>
-            </FadeItem>
-          </div>
-
-          {/* DESKTOP NAVIGATION — aligned to the hero title column */}
-
-          <div
+          {/* DESKTOP LOCATION */}
+          <FadeItem
+            index={1}
+            visible={introReady}
             className="
-              pointer-events-none absolute right-0 top-0 hidden
-              w-[10.73em] text-[clamp(22px,3.5vw,70px)] md:block
+              hidden whitespace-nowrap font-sans font-normal leading-none
+              text-[clamp(11px,1.25vw,25px)] md:col-start-2 md:block
             "
           >
+            Oslo, Norway
+          </FadeItem>
+
+          {/* EDITORIAL TEXT */}
+          <div className="hidden md:col-start-3 md:block">
             <FadeItem
               index={2}
               visible={introReady}
               className="
+                whitespace-nowrap font-sans font-normal
+                text-[clamp(11px,1.25vw,25px)] leading-[1.12]
+              "
+            >
+              <p>
+                An exploration of light, form and atmosphere
+                {pathname === "/" && (
+                  <>
+                    <br />
+                    through a carefully curated collection of lighting
+                    <br />
+                    for the spaces we live in every day.
+                  </>
+                )}
+              </p>
+            </FadeItem>
+          </div>
+
+          {/* DESKTOP NAVIGATION */}
+          <div className="pointer-events-none hidden md:col-start-4 md:block">
+            <FadeItem
+              index={3}
+              visible={introReady}
+              className="
                 pointer-events-auto flex w-fit items-baseline whitespace-nowrap
                 font-sans font-medium leading-none
-                text-[clamp(12px,1.35vw,24px)]
+                text-[clamp(11px,1.25vw,25px)]
                 [&_a]:text-inherit! [&_span]:text-inherit!
               "
             >
@@ -434,14 +451,14 @@ export default function Navbar() {
           </div>
 
           {/* DESKTOP CART — separate, at the right edge */}
-
           <FadeItem
-            index={3}
+            index={4}
             visible={introReady}
             className="
               hidden md:flex items-baseline whitespace-nowrap
               font-sans font-medium leading-none
-              text-[clamp(12px,1.35vw,24px)]
+              md:col-start-5 md:justify-self-end
+              text-[clamp(11px,1.25vw,25px)]
               [&_a]:text-inherit! [&_button]:text-inherit! [&_span]:text-inherit!
               [&_button]:text-[length:inherit]! [&_span]:text-[length:inherit]!
               [&_button]:font-normal! [&_button_span]:font-normal!
@@ -457,7 +474,7 @@ export default function Navbar() {
             index={1}
             visible={introReady}
             className="
-  relative -top-1.5 z-10
+  relative z-10
   flex items-center gap-5
   font-sans font-medium
   text-base leading-none
@@ -542,7 +559,7 @@ export default function Navbar() {
             }}
             className="
               fixed inset-0 z-[60]
-              bg-[#100f0f]
+              bg-[#100e0e]
               text-[#eeeeec]
               md:hidden
             "

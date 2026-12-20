@@ -25,7 +25,8 @@ export default function CollectionIntro() {
         A quiet collection built around warm materials, soft silhouettes and
         considered light. Each piece is thoughtfully selected to bring warmth
         and a sense of calm into everyday spaces, creating an inviting
-        atmosphere that feels effortless and timeless.
+        atmosphere that feels effortless and timeless, from slow mornings to
+        quiet evenings.
       </h1>
     </section>
   );

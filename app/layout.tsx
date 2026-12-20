@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight } from "next/font/google";
-import localFont from "next/font/local";
+import { Inter, Geist } from "next/font/google";
 import "./globals.css";
 
 import Navbar from "@/components/navbar/Navbar";
@@ -9,36 +8,15 @@ import { CartProvider } from "@/components/cart/CartProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { HeroIntroProvider } from "@/components/HeroIntroContext";
 
-const interTight = Inter_Tight({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-inter-tight",
+  variable: "--font-inter",
   display: "swap",
 });
 
-const nohemi = localFont({
-  src: [
-    {
-      path: "../public/fonts/Nohemi-Medium.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nohemi-Bold.woff2",
-      weight: "700",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nohemi-ExtraBold.woff2",
-      weight: "800",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/Nohemi-Black.woff2",
-      weight: "900",
-      style: "normal",
-    },
-  ],
-  variable: "--font-nohemi",
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -58,11 +36,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`
-          ${interTight.className}
-          ${interTight.variable}
-          ${nohemi.variable}
-        `}
+        className={`${inter.className} ${inter.variable} ${geist.variable}`}
       >
         <CartProvider>
           <div className="relative min-h-screen w-full">
