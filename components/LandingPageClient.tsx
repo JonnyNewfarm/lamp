@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useHeroIntro } from "./HeroIntroContext";
 
@@ -80,11 +80,12 @@ export default function CaleroHero() {
   const { setIntroStage } = useHeroIntro();
   const reducedMotion = useReducedMotion() ?? false;
 
-  const imageRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const skipDecision = useRef<boolean | null>(null);
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [skipPreloader, setSkipPreloader] = useState(false);
+  const [videoHasFrame, setVideoHasFrame] = useState(false);
 
   const introStarted = phase !== "loading";
   const introFinished = phase === "done";
@@ -111,7 +112,7 @@ export default function CaleroHero() {
 
     let minimumPassed = false;
     let fontsReady = false;
-    let imageReady = false;
+    let videoReady = false;
 
     function schedule(callback: () => void, delay: number) {
       timers.push(window.setTimeout(callback, delay));
@@ -154,7 +155,7 @@ export default function CaleroHero() {
     }
 
     function checkReady() {
-      if (minimumPassed && fontsReady && imageReady) {
+      if (minimumPassed && fontsReady && videoReady) {
         start();
       }
     }
@@ -170,21 +171,27 @@ export default function CaleroHero() {
       if (media.matches) finish();
     }
 
-    const image = imageRef.current;
+    const video = videoRef.current;
 
-    function checkImage() {
+    function checkVideo() {
       if (cancelled) return;
 
-      imageReady = !image || image.complete;
+      // HAVE_CURRENT_DATA: the browser has decoded a frame.
+      const hasFrame = !!video && video.readyState >= 2 && !video.error;
+
+      videoReady = !video || hasFrame || !!video.error;
+      setVideoHasFrame(hasFrame);
+
       checkReady();
     }
 
-    image?.addEventListener("load", checkImage);
-    image?.addEventListener("error", checkImage);
+    video?.addEventListener("loadeddata", checkVideo);
+    video?.addEventListener("canplay", checkVideo);
+    video?.addEventListener("error", checkVideo);
 
     media.addEventListener("change", onMotionChange);
 
-    checkImage();
+    checkVideo();
 
     if (media.matches) {
       finish();
@@ -216,12 +223,31 @@ export default function CaleroHero() {
       clearTimers();
       unlockScroll();
 
-      image?.removeEventListener("load", checkImage);
-      image?.removeEventListener("error", checkImage);
+      video?.removeEventListener("loadeddata", checkVideo);
+      video?.removeEventListener("canplay", checkVideo);
+      video?.removeEventListener("error", checkVideo);
 
       media.removeEventListener("change", onMotionChange);
     };
   }, [setIntroStage]);
+
+  // Start only when the background reveal starts, not behind the preloader.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (!introStarted || reducedMotion) {
+      video.pause();
+      return;
+    }
+
+    video.muted = true;
+    void video.play().catch(() => {
+      // Autoplay may be blocked; keep the decoded frame or image fallback.
+    });
+
+    return () => video.pause();
+  }, [introStarted, reducedMotion]);
 
   function transition(delay = 0, duration = 1.15) {
     return {
@@ -238,7 +264,7 @@ export default function CaleroHero() {
 
   return (
     <section
-      id="calero-hero"
+      id="calero-hero-hq"
       className="
         relative isolate
         h-svh w-full
@@ -336,7 +362,6 @@ export default function CaleroHero() {
           <source media="(min-width: 768px)" srcSet="/lamp-2.png" />
 
           <Image
-            ref={imageRef}
             src="/lamp-3.png"
             alt="Calero lighting collection"
             fill
@@ -352,6 +377,25 @@ export default function CaleroHero() {
             "
           />
         </picture>
+
+        <video
+          ref={videoRef}
+          src="/1221-hero-hq.mp4"
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          tabIndex={-1}
+          className="
+            pointer-events-none absolute inset-0 h-full w-full
+            select-none object-cover
+            object-[52%_center] md:object-center
+          "
+          style={{
+            opacity: videoHasFrame && !reducedMotion ? 1 : 0,
+          }}
+        />
       </motion.div>
 
       {/* DESKTOP — MIDLINE */}
