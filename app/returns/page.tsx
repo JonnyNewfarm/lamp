@@ -156,7 +156,7 @@ export default function ReturnsPage() {
     <main
       className="
         min-h-screen
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         text-[#1a1817]
       "
     >

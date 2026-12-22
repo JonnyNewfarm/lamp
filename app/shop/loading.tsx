@@ -23,7 +23,7 @@ export default function Loading() {
         right-0
         top-20
         z-30
-        bg-[#fbfbf9]
+        bg-[#ffffff]
       "
     >
       <div

@@ -64,7 +64,7 @@ export default async function NewProducts() {
       id="new-products"
       className="
         noise-bg
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         text-[#1a1817]
       "
     >

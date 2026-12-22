@@ -12,14 +12,14 @@
 
 html {
   min-height: 100%;
-  background: #fcfbfb;
+  background: #ffffff;
   scrollbar-width: none;
 }
 
 body {
   min-height: 100%;
-  background: #fcfbfb;
-  color: #161310;
+  background: #ffffff;
+  color: #040303;
 
   font-family: var(--font-eudoxus), Arial, Helvetica, sans-serif;
   font-weight: 400;

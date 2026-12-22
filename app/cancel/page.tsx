@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function CancelPage() {
   return (
-    <main className="flex min-h-screen items-center bg-[#eeeeec] text-[#1a1817]">
+    <main className="flex min-h-screen items-center bg-[#ffffff] text-[#1a1817]">
       <div className="mx-auto w-full max-w-2xl px-6 py-20">
         <div className="p-12">
           <h1 className="text-5xl font-semibold tracking-tight">

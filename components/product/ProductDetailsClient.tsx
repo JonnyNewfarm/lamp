@@ -51,7 +51,7 @@ export default function ProductDetailsClient({
     <main
       className="
         min-h-screen
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         px-4
         pb-24
         pt-28

@@ -11,12 +11,12 @@ export default function BrandEditorial() {
     <section
       className="
         relative w-full
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         px-4
         pt-14 pb-24
         text-[#161310]
         md:px-[1.5vw]
-        md:pt-[8vw]
+        md:pt-[3vw]
         md:pb-[14vw]
       "
     >

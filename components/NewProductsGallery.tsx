@@ -155,7 +155,7 @@ export default function NewProductsGallery({
         relative
         w-full
         overflow-hidden
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         pt-10
         pb-20
         text-[#1a1817]

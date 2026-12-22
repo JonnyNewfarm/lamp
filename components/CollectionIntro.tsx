@@ -3,7 +3,7 @@ export default function CollectionIntro() {
     <section
       className="
         relative w-full
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         px-4 pt-8 pb-12
         text-[#161310]
         md:px-[1.5vw]

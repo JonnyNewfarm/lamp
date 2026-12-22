@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#ecebeb] px-6 py-28 text-[#161310] md:px-12">
+    <main className="min-h-screen bg-[#ffffff] px-6 py-28 text-[#161310] md:px-12">
       <div className="mx-auto max-w-4xl">
         <p className="text-xs uppercase tracking-[0.34em] text-[#161310]/45">
           About

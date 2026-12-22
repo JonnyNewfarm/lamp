@@ -33,7 +33,7 @@ export default function RelatedProducts({
   return (
     <section
       className="
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         px-4
         pb-24
         pt-10

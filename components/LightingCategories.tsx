@@ -39,7 +39,7 @@ export default function LightingCategories() {
     <section
       className="
         relative w-full
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         px-4
         pt-20 pb-20
         text-[#161310]

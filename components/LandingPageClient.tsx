@@ -51,27 +51,59 @@ function CollectionLink({ enabled }: { enabled: boolean }) {
     >
       <span>Collection</span>
 
-      <svg
+      <span
         aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        className="
-          h-[0.9em] w-[0.9em]
-          shrink-0
-          transition-transform duration-500
-          ease-[cubic-bezier(0.16,1,0.3,1)]
-          group-hover:translate-x-1
-          motion-reduce:transition-none
-        "
+        className="relative block h-[0.9em] w-[0.9em] shrink-0 overflow-hidden"
       >
-        <path
-          d="M3 12H21M14 5L21 12L14 19"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="
+            absolute inset-0 h-full w-full
+            transition-[transform,translate,opacity] duration-[400ms]
+            ease-[cubic-bezier(0.22,1,0.36,1)]
+            motion-safe:group-hover:translate-x-full
+            motion-safe:group-hover:opacity-0
+            motion-safe:group-focus-visible:translate-x-full
+            motion-safe:group-focus-visible:opacity-0
+            motion-reduce:transition-none
+          "
+        >
+          <path
+            d="M3 12H21M14 5L21 12L14 19"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="
+            absolute inset-0 h-full w-full
+            -translate-x-full opacity-0
+            transition-[transform,translate,opacity] duration-[400ms]
+            ease-[cubic-bezier(0.22,1,0.36,1)]
+            motion-safe:group-hover:translate-x-0
+            motion-safe:group-hover:opacity-100
+            motion-safe:group-hover:delay-[50ms]
+            motion-safe:group-focus-visible:translate-x-0
+            motion-safe:group-focus-visible:opacity-100
+            motion-safe:group-focus-visible:delay-[50ms]
+            motion-reduce:transition-none
+          "
+        >
+          <path
+            d="M3 12H21M14 5L21 12L14 19"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
     </Link>
   );
 }
@@ -470,35 +502,44 @@ export default function CaleroHero() {
           </motion.span>
         </div>
 
-        <div className="absolute -bottom-[0.35vw] -right-[1.4vw] overflow-hidden">
-          <motion.div
-            initial={false}
-            animate={reveal}
-            transition={transition(0.24)}
-            className="flex items-baseline gap-[1.2vw] whitespace-nowrap"
+        <div className="absolute bottom-0 -right-[1.4vw] overflow-hidden">
+          <div
+            className="flex items-end gap-[1.2vw] whitespace-nowrap"
             role="group"
             aria-label="Edition 1"
           >
-            <span
-              aria-hidden="true"
-              className="
-                font-sans font-normal leading-none
-                text-[clamp(18px,2.4vw,50px)]
-              "
-            >
-              Ed.
+            <span aria-hidden="true" className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reveal}
+                transition={transition(0.24)}
+                className="
+                  block whitespace-nowrap pb-[0.1em]
+                  font-sans font-normal leading-none
+                  text-[clamp(10px,1.25vw,25px)]
+                "
+              >
+                Edition
+              </motion.span>
             </span>
             <span
               aria-hidden="true"
-              className="
-                block font-display font-bold leading-[0.85]
-                text-[clamp(92px,16vw,330px)]
-                [text-box:trim-end_cap_alphabetic]
-              "
+              className="block overflow-hidden pb-[clamp(1px,0.125vw,2.5px)]"
             >
-              1
+              <motion.span
+                initial={false}
+                animate={reveal}
+                transition={transition(0.32)}
+                className="
+                  block font-display font-bold leading-[0.85]
+                  text-[clamp(92px,16vw,330px)]
+                  [text-box:trim-end_cap_alphabetic]
+                "
+              >
+                1
+              </motion.span>
             </span>
-          </motion.div>
+          </div>
         </div>
       </div>
 
@@ -544,27 +585,32 @@ export default function CaleroHero() {
         </div>
 
         <div className="mb-2 overflow-hidden">
-          <motion.div
-            initial={false}
-            animate={reveal}
-            transition={transition(0.24)}
+          <div
             className="flex items-baseline gap-[2vw] whitespace-nowrap"
             role="group"
             aria-label="Edition 1"
           >
-            <span
-              aria-hidden="true"
-              className="font-sans font-normal leading-none text-[clamp(16px,4.5vw,22px)]"
-            >
-              Ed.
+            <span aria-hidden="true" className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reveal}
+                transition={transition(0.24)}
+                className="block font-sans font-normal leading-none text-[clamp(14px,3.8vw,18px)]"
+              >
+                Edition
+              </motion.span>
             </span>
-            <span
-              aria-hidden="true"
-              className="block font-display font-extrabold leading-[0.85] text-[clamp(72px,25vw,144px)] [text-box:trim-end_cap_alphabetic]"
-            >
-              1
+            <span aria-hidden="true" className="block overflow-hidden">
+              <motion.span
+                initial={false}
+                animate={reveal}
+                transition={transition(0.32)}
+                className="block font-display font-bold leading-[0.85] text-[clamp(72px,25vw,144px)] [text-box:trim-end_cap_alphabetic]"
+              >
+                1
+              </motion.span>
             </span>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

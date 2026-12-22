@@ -399,7 +399,7 @@ export default function Navbar() {
               text-[clamp(11px,1.25vw,25px)] md:col-start-2 md:block
             "
           >
-            Oslo, Norway
+            Lighting & objects{" "}
           </FadeItem>
 
           {/* EDITORIAL TEXT */}

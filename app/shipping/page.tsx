@@ -216,7 +216,7 @@ export default function ShippingPage() {
     <main
       className="
         min-h-screen
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         text-[#1a1817]
       "
     >

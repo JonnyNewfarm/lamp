@@ -173,7 +173,7 @@ export default function Footer() {
         relative
         flex w-full flex-col
         overflow-hidden
-        bg-[#fbfbf9]
+        bg-[#ffffff]
         font-sans font-medium
         text-[#161310]
       "
