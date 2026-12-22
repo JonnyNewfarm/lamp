@@ -413,15 +413,32 @@ export default function Navbar() {
               "
             >
               <p>
-                An exploration of light, form and atmosphere
-                {pathname === "/" && (
-                  <>
-                    <br />
-                    through a carefully curated collection of lighting
-                    <br />
-                    for the spaces we live in every day.
-                  </>
-                )}
+                <span className="block">
+                  An exploration of light, form and atmosphere
+                </span>
+
+                {pathname === "/" &&
+                  [
+                    "through a carefully curated collection of lighting",
+                    "for the spaces we live in every day.",
+                  ].map((line, index) => (
+                    <span key={line} className="block overflow-hidden">
+                      <motion.span
+                        initial={
+                          introReady && !reducedMotion ? { y: "110%" } : false
+                        }
+                        animate={{ y: "0%" }}
+                        transition={{
+                          duration: reducedMotion ? 0 : 0.7,
+                          delay: reducedMotion ? 0 : index * 0.08,
+                          ease: EASE,
+                        }}
+                        className="block"
+                      >
+                        {line}
+                      </motion.span>
+                    </span>
+                  ))}
               </p>
             </FadeItem>
           </div>
