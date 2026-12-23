@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -385,30 +384,6 @@ export default function CaleroHero() {
           overflow-hidden
         "
       >
-        <picture
-          style={{
-            visibility: videoHasFrame && !reducedMotion ? "hidden" : "visible",
-          }}
-        >
-          <source media="(min-width: 768px)" srcSet="/lamp-2.png" />
-
-          <Image
-            src="/lamp-3.png"
-            alt="Calero lighting collection"
-            fill
-            sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
-            unoptimized
-            draggable={false}
-            className="
-              select-none
-              object-cover
-              object-[52%_center] md:object-center
-            "
-          />
-        </picture>
-
         <video
           ref={videoRef}
           src="/hero-vid.mp4"

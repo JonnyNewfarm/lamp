@@ -1,12 +1,9 @@
 import BackgroundLamp from "@/components/BackgroundLamp";
 import BrandEditorial from "@/components/BrandEditorial";
 import CollectionIntro from "@/components/CollectionIntro";
-import EditorialTextAssembleSection from "@/components/EditorialIntroSection";
 import NewProducts from "@/components/FeaturedCollection";
 import CaleroHero from "@/components/LandingPageClient";
-import LightingByMood from "@/components/LightingByMood";
 import LightingCategories from "@/components/LightingCategories";
-import LightingEditorial from "@/components/LightingEditorial";
 import ScrollSection from "@/components/SmoothScroll";
 import type { Metadata } from "next";
 
@@ -57,16 +54,22 @@ export const metadata: Metadata = {
 
 const page = () => {
   return (
-    <>
-      <ScrollSection>
-        <CaleroHero />
-        <CollectionIntro />
-        <NewProducts />
-        <LightingCategories />
-        <BackgroundLamp />
-        <BrandEditorial />
-      </ScrollSection>
-    </>
+    <ScrollSection>
+      <div className="relative isolate">
+        <div className="sticky top-0 z-0">
+          <CaleroHero />
+        </div>
+
+        <div className="relative z-10 bg-white">
+          <CollectionIntro />
+          <NewProducts />
+        </div>
+      </div>
+
+      <LightingCategories />
+      <BackgroundLamp />
+      <BrandEditorial />
+    </ScrollSection>
   );
 };
 

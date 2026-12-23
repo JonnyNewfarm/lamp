@@ -1,0 +1,47 @@
+warning: in the working copy of 'tsconfig.json', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/tsconfig.json b/tsconfig.json[m
+[1mindex e83516c..7663d6c 100644[m
+[1m--- a/tsconfig.json[m
+[1m+++ b/tsconfig.json[m
+[36m@@ -8,33 +8,28 @@[m
+     ],[m
+     "allowJs": true,[m
+     "skipLibCheck": true,[m
+[31m-    "strict": true,[m
+[32m+[m[32m    "strict": false,[m
+     "noEmit": true,[m
+[31m-    "esModuleInterop": true,[m
+[32m+[m[32m    "incremental": true,[m
+     "module": "esnext",[m
+[31m-    "moduleResolution": "bundler",[m
+[32m+[m[32m    "esModuleInterop": true,[m
+[32m+[m[32m    "moduleResolution": "node",[m
+     "resolveJsonModule": true,[m
+     "isolatedModules": true,[m
+     "jsx": "react-jsx",[m
+[31m-    "incremental": true,[m
+     "plugins": [[m
+       {[m
+         "name": "next"[m
+       }[m
+[31m-    ],[m
+[31m-    "paths": {[m
+[31m-      "@/*": [[m
+[31m-        "./*"[m
+[31m-      ][m
+[31m-    }[m
+[32m+[m[32m    ][m
+   },[m
+   "include": [[m
+     "next-env.d.ts",[m
+[31m-    "**/*.ts",[m
+[31m-    "**/*.tsx",[m
+     ".next/types/**/*.ts",[m
+     ".next/dev/types/**/*.ts",[m
+[31m-    "**/*.mts"[m
+[32m+[m[32m    "**/*.mts",[m
+[32m+[m[32m    "**/*.ts",[m
+[32m+[m[32m    "**/*.tsx"[m
+   ],[m
+   "exclude": [[m
+     "node_modules"[m
