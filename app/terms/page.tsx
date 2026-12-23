@@ -262,7 +262,7 @@ export default function TermsPage() {
       className="
         min-h-screen
         bg-[#ffffff]
-        text-[#1a1817]
+        text-[#0e0d0d]
       "
     >
       <ScrollSection>

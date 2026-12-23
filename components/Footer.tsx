@@ -175,7 +175,7 @@ export default function Footer() {
         overflow-hidden
         bg-[#ffffff]
         font-sans font-medium
-        text-[#161310]
+        text-[#0b0a08]
       "
     >
       {/* =========================================

@@ -5,7 +5,7 @@ export default function CollectionIntro() {
         relative w-full
         bg-[#ffffff]
         px-4 pt-8 pb-12
-        text-[#161310]
+        text-[#0a0908]
         md:px-[1.5vw]
         md:pt-[3vw]
       "

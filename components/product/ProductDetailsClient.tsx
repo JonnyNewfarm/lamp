@@ -55,7 +55,7 @@ export default function ProductDetailsClient({
         px-4
         pb-24
         pt-28
-        text-[#1a1817]
+        text-[#0f0e0d]
         md:px-[1.5vw]
         md:pt-36
       "

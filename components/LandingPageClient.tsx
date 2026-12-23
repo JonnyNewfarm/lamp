@@ -296,7 +296,7 @@ export default function CaleroHero() {
 
   return (
     <section
-      id="calero-hero-hq"
+      id="calero-hero"
       className="
         relative isolate
         h-svh w-full
@@ -308,15 +308,18 @@ export default function CaleroHero() {
       {/* PRELOADER */}
 
       {!introFinished && !skipPreloader && !reducedMotion && (
-        <div
+        <motion.div
           aria-hidden={introStarted}
+          initial={false}
+          animate={{ y: introStarted ? "-100%" : "0%" }}
+          transition={{ duration: 1.15, ease: backgroundEase }}
           className="
-      pointer-events-none
-      absolute inset-0 z-0
-      flex items-center justify-center
-      bg-[#0d0b0a]
-      text-white
-    "
+            pointer-events-none
+            absolute inset-0 z-50
+            flex items-center justify-center
+            bg-[#0d0b0a]
+            text-white
+          "
         >
           <div
             className="
@@ -370,27 +373,23 @@ export default function CaleroHero() {
         "
             />
           </motion.div>
-        </div>
+        </motion.div>
       )}
 
-      {/* BACKGROUND */}
+      {/* BACKGROUND — stays static behind the preloader */}
 
-      <motion.div
-        initial={false}
-        animate={{
-          y: skipPreloader || introStarted ? "0%" : "100%",
-        }}
-        transition={{
-          duration: reducedMotion || skipPreloader ? 0 : 1.15,
-          ease: backgroundEase,
-        }}
+      <div
         className="
           pointer-events-none
           absolute inset-0 z-20
           overflow-hidden
         "
       >
-        <picture>
+        <picture
+          style={{
+            visibility: videoHasFrame && !reducedMotion ? "hidden" : "visible",
+          }}
+        >
           <source media="(min-width: 768px)" srcSet="/lamp-2.png" />
 
           <Image
@@ -412,7 +411,7 @@ export default function CaleroHero() {
 
         <video
           ref={videoRef}
-          src="/1221-hero-hq.mp4"
+          src="/hero-vid.mp4"
           muted
           loop
           playsInline
@@ -428,7 +427,7 @@ export default function CaleroHero() {
             opacity: videoHasFrame && !reducedMotion ? 1 : 0,
           }}
         />
-      </motion.div>
+      </div>
 
       {/* DESKTOP — MIDLINE */}
       <div
@@ -529,7 +528,7 @@ export default function CaleroHero() {
               <motion.span
                 initial={false}
                 animate={reveal}
-                transition={transition(0.32)}
+                transition={transition(0.24)}
                 className="
                   block font-display font-bold leading-[0.85]
                   text-[clamp(92px,16vw,330px)]

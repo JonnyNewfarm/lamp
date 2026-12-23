@@ -42,7 +42,7 @@ export default function LightingCategories() {
         bg-[#ffffff]
         px-4
         pt-20 pb-20
-        text-[#161310]
+        text-[#0c0b09]
         md:px-5
         md:pt-[9vw]
         md:pb-[12vw]

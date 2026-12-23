@@ -158,7 +158,7 @@ export default function NewProductsGallery({
         bg-[#ffffff]
         pt-10
         pb-20
-        text-[#1a1817]
+        text-[#0b0a0a]
         md:pt-[5vw]
         md:pb-28
         lg:pb-36

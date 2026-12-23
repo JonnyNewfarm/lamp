@@ -14,7 +14,7 @@ export default function BrandEditorial() {
         bg-[#ffffff]
         px-4
         pt-14 pb-24
-        text-[#161310]
+        text-[#070605]
         md:px-[1.5vw]
         md:pt-[3vw]
         md:pb-[14vw]

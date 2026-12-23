@@ -108,7 +108,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         px-4
         pb-24
         pt-20
-        text-[#1a1817]
+        text-[#0e0d0c]
         md:px-[1.5vw]
         md:pt-20
       "

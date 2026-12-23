@@ -187,7 +187,7 @@ export default function ShopPagination({
                 justify-center
                 py-2
                 text-[16px]
-                font-medium
+                
                 leading-none
                 tracking-[-0.025em]
                 tabular-nums
@@ -196,28 +196,12 @@ export default function ShopPagination({
                 md:text-[18px]
                 ${
                   isActive
-                    ? "text-[#1a1817]"
-                    : "text-[#1a1817]/40 hover:text-[#1a1817]"
+                    ? "text-[#1a1817] font-bold"
+                    : "text-[#1a1817]/40 font-medium hover:text-[#1a1817]"
                 }
               `}
             >
               {String(page).padStart(2, "0")}
-
-              <span
-                aria-hidden="true"
-                className={`
-                  absolute
-                  inset-x-0
-                  bottom-0
-                  h-px
-                  origin-left
-                  bg-[#1a1817]
-                  transition-transform
-                  duration-500
-                  ease-[cubic-bezier(0.16,1,0.3,1)]
-                  ${isActive ? "scale-x-100" : "scale-x-0"}
-                `}
-              />
             </Link>
           );
         })}

@@ -4,7 +4,7 @@ import ClearCartOnSuccess from "@/components/cart/ClearCartOnSuccess";
 
 export default function CheckoutSuccessPage() {
   return (
-    <main className="min-h-screen bg-[#ffffff] px-6 py-24 text-[#1a1817] md:px-12">
+    <main className="min-h-screen bg-[#ffffff] px-6 py-24 text-[#100f0e] md:px-12">
       <ClearCartOnSuccess />
 
       <div className="mx-auto max-w-3xl text-center">

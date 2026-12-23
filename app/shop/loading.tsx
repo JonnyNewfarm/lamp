@@ -45,7 +45,7 @@ export default function Loading() {
             rounded-full
             border-[1.5px]
             border-[#161310]/20
-            border-t-[#161310]
+            border-t-[#000000]
             motion-reduce:animate-none
           "
         />

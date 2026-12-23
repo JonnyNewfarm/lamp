@@ -114,7 +114,7 @@ function DesktopNavLink({
         no-underline hover:no-underline
         transition-opacity duration-300
         hover:opacity-100 focus-visible:opacity-100
-        ${isActive ? "font-semibold opacity-100" : "font-normal opacity-70"}
+        ${isActive ? "font-bold opacity-100" : "font-medium opacity-70"}
       `}
     >
       {label}
@@ -135,7 +135,7 @@ export default function Navbar() {
 
   const headerRef = useRef<HTMLElement>(null);
   const scrollAnchor = useRef(0);
-  const heroColorBoundary = useRef(Infinity);
+  const heroColorBoundary = useRef(0);
   const navigationVisibleRef = useRef(true);
   const overHeroRef = useRef(pathname === "/");
 
@@ -191,12 +191,19 @@ export default function Navbar() {
 
     if (pathname !== "/") {
       heroColorBoundary.current = -Infinity;
-    } else if (!hero) {
-      heroColorBoundary.current = Infinity;
     } else {
       const headerHeight = headerRef.current?.offsetHeight ?? 80;
-      heroColorBoundary.current =
-        hero.getBoundingClientRect().bottom + currentScrollY - headerHeight / 2;
+      const heroRect = hero?.getBoundingClientRect();
+
+      // Use the actual hero boundary when available.
+      // If the hero is not mounted yet or has no usable height,
+      // fall back to the first viewport instead of staying white forever.
+      const heroBottom =
+        heroRect && heroRect.height > 0
+          ? heroRect.bottom + currentScrollY
+          : window.innerHeight;
+
+      heroColorBoundary.current = heroBottom - headerHeight / 2;
     }
 
     syncNavbarColor(currentScrollY);
@@ -395,7 +402,7 @@ export default function Navbar() {
             index={1}
             visible={introReady}
             className="
-              hidden whitespace-nowrap font-sans font-normal leading-none
+              hidden whitespace-nowrap font-sans font-medium leading-none
               text-[clamp(11px,1.25vw,25px)] md:col-start-2 md:block
             "
           >
@@ -408,7 +415,7 @@ export default function Navbar() {
               index={2}
               visible={introReady}
               className="
-                whitespace-nowrap font-sans font-normal
+                whitespace-nowrap font-sans font-medium
                 text-[clamp(11px,1.25vw,25px)] leading-[1.12]
               "
             >
@@ -478,7 +485,7 @@ export default function Navbar() {
               text-[clamp(11px,1.25vw,25px)]
               [&_a]:text-inherit! [&_button]:text-inherit! [&_span]:text-inherit!
               [&_button]:text-[length:inherit]! [&_span]:text-[length:inherit]!
-              [&_button]:font-normal! [&_button_span]:font-normal!
+              [&_button]:font-medium! [&_button_span]:font-medium!
               [&_button]:normal-case!
             "
           >
@@ -630,7 +637,7 @@ export default function Navbar() {
                           duration-500
                           ease-[cubic-bezier(0.16,1,0.3,1)]
                           hover:opacity-100
-                          ${isActive ? "font-semibold opacity-100" : "font-normal opacity-70"}
+                          ${isActive ? "font-semibold opacity-100" : "font-medium opacity-70"}
                         `}
                       >
                         <span>{link.label}</span>

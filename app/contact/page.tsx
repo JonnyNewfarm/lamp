@@ -124,7 +124,7 @@ export default function ContactPage() {
       className="
         min-h-screen
         bg-[#ffffff]
-        text-[#1a1817]
+        text-[#0e0c0c]
       "
     >
       <ScrollSection>
